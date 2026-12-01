@@ -8,9 +8,6 @@
     let { data }: PageProps = $props();
 
     // svelte-ignore state_referenced_locally
-    let selectedLevels = $state<string[]>(data.query.levels.length > 0 ? data.query.levels : (data.user.student?.level ? [data.user.student.level] : []));
-
-    // svelte-ignore state_referenced_locally
     let course = $state(data.query.course);
     // svelte-ignore state_referenced_locally
     let city = $state(data.query.cityName);
@@ -18,6 +15,10 @@
     let cityCode = $state(data.query.location);
     // svelte-ignore state_referenced_locally
     let cityPicked = $state(data.query.cityName);
+    // svelte-ignore state_referenced_locally
+    let selectedLevels = $state<string[]>(data.query.levels.length > 0 ? data.query.levels : (data.user.student?.level ? [data.user.student.level] : [])); 
+    // svelte-ignore state_referenced_locally
+    let courseType = $state(data.query.courseType);
 
     function getPageUrl(targetPage: number) {
         const url = new URL(page.url.href);
@@ -55,6 +56,7 @@
                 {#each selectedLevels as level}
                     <input type="hidden" name="levels" value={level} />
                 {/each}
+                <input type="hidden" name="courseType" value={courseType} />
                 <label class="field" style="position: relative;">
                     <span>Matière</span>
                     <Autocomplete bind:value={course} search={searchSubjects} id="course-input" name="course" minChars={1} debounceMs={0} placeholder="Maths, anglais, philosophie…" />
@@ -92,9 +94,10 @@
             {/each}
         </fieldset>
         <fieldset><legend>Type de cours</legend>
-            <label><input type="radio" name="mode" checked> Tous</label>
-            <label><input type="radio" name="mode"> En ligne</label>
-            <label><input type="radio" name="mode"> À domicile</label>
+            {#each Object.keys(FORMAT_MODE) as mode}
+                {@const lowerCaseMode = FORMAT_MODE[mode as keyof typeof FORMAT_MODE]}
+                <label><input type="radio" name="mode" value={mode} bind:group={courseType}>{mode === "TOUS" ? "Tous" : lowerCaseMode.charAt(0).toUpperCase() + lowerCaseMode.slice(1)}</label>
+            {/each}
         </fieldset>
         <fieldset><legend>Tarif maximum</legend>
             <input type="range" min="15" max="60" value="40" aria-label="Tarif maximum">
