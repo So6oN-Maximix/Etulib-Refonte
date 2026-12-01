@@ -118,8 +118,13 @@
                 <b>{data.total} professeur{data.total > 1 ? "s" : ""}</b>
                 {(coursePart + cityPart + levelPart).length <= 45 ? coursePart + cityPart + levelPart : (coursePart + cityPart + levelPart).slice(0, 45) + " ..."}
             </p>
-            <label>Trier par
-                <select><option>Pertinence</option><option>Prix croissant</option><option>Meilleure note</option><option>Disponibilité</option></select>
+            <label>Trier par 
+                <select>
+                    <option>Pertinence</option>
+                    <option>Prix croissant</option>
+                    <option>Meilleure note</option>
+                    <option>Disponibilité</option>
+                </select>
             </label>
         </div>
         {#if data.tutors.length > 0}

@@ -18,7 +18,7 @@
             <h1>Révélez votre potentiel avec le bon professeur.</h1>
             <p>Réservez des cours de soutien scolaire en ligne ou près de chez vous, en quelques clics et en toute confiance.</p>
 
-            <form method="GET" action="/research" class="search-box" role="search" id="research-form">
+            <form method="GET" action="/research" class="search-box" role="search">
                 <label class="field" style="position: relative;">
                     <span>Matière</span>
                     <Autocomplete bind:value={course} search={searchSubjects} id="course-input" name="course" minChars={1} debounceMs={0} placeholder="Maths, anglais, philosophie…" />
@@ -33,7 +33,7 @@
 
             <div class="levels">
                 <span>Pour quel niveau ?</span>
-                <a href="/">Primaire</a><a href="/">Collège</a><a href="/">Lycée</a><a href="/">Prépa et supérieur</a>
+                <a href="/research?levels=PRIMAIRE">Primaire</a><a href="/research?levels=COLLEGE">Collège</a><a href="/research?levels=LYCEE">Lycée</a><a href="/research?levels=SUP">Prépa et supérieur</a>
             </div>
         </div>
     </div>
