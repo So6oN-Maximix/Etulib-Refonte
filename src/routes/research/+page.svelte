@@ -3,9 +3,12 @@
     import { page } from "$app/state";
     import Autocomplete from "#lib/components/Autocomplete.svelte";
     import { searchCities, searchSubjects } from "#lib/autocomplete";
-    import { FORMAT_MODE } from "#lib/constants";
+    import { FORMAT_MODE, FORMAT_LEVEL } from "#lib/constants";
 
     let { data }: PageProps = $props();
+
+    // svelte-ignore state_referenced_locally
+    let selectedLevels = $state<string[]>(data.query.levels.length > 0 ? data.query.levels : (data.user.student?.level ? [data.user.student.level] : []));
 
     // svelte-ignore state_referenced_locally
     let course = $state(data.query.course);
@@ -27,6 +30,10 @@
     let radius = $state(data.query.radius ?? "10");
     const hasCity = $derived(city.trim().length > 0 && city.trim().toLowerCase() !== "en ligne");
 
+    const coursePart = $derived(data.query.course ? ` de ${data.query.course.toLowerCase()}` : "");
+    const cityPart = $derived(data.query.cityName ? ` à ${data.query.cityName}${Number(data.query.radius) > 0 ? ` (+ ${data.query.radius} km)` : ""}` : "");
+    const levelPart = $derived(data.query.levels ? ` pour le ${data.query.levels.map(level => FORMAT_LEVEL[level].slice(3)).join(", ")}` : "");
+
     $effect(() => {
         course = data.query.course;
         city = data.query.cityName;
@@ -44,7 +51,10 @@
     <div class="container">
         <div class="page-head-inner">
             <h1>Trouver un professeur</h1>
-            <form class="search-box" role="search" id="research-form">
+            <form class="search-box" role="search">
+                {#each selectedLevels as level}
+                    <input type="hidden" name="levels" value={level} />
+                {/each}
                 <label class="field" style="position: relative;">
                     <span>Matière</span>
                     <Autocomplete bind:value={course} search={searchSubjects} id="course-input" name="course" minChars={1} debounceMs={0} placeholder="Maths, anglais, philosophie…" />
@@ -76,10 +86,10 @@
 <div class="container layout">
     <aside class="filters" aria-label="Filtres">
         <fieldset><legend>Niveau</legend>
-            <label><input type="checkbox"> Primaire</label>
-            <label><input type="checkbox"> Collège</label>
-            <label><input type="checkbox" checked> Lycée</label>
-            <label><input type="checkbox"> Prépa et supérieur</label>
+            {#each ["PRIMAIRE", "COLLEGE", "LYCEE", "SUP"] as level}
+                {@const lowerCaseLevel = FORMAT_LEVEL[level as keyof typeof FORMAT_LEVEL].slice(3)}
+                <label><input type="checkbox" value={level} bind:group={selectedLevels}>{lowerCaseLevel.charAt(0).toUpperCase() + lowerCaseLevel.slice(1)}</label>
+            {/each}
         </fieldset>
         <fieldset><legend>Type de cours</legend>
             <label><input type="radio" name="mode" checked> Tous</label>
@@ -100,8 +110,7 @@
         <div class="results-bar">
             <p>
                 <b>{data.total} professeur{data.total > 1 ? "s" : ""}</b>
-                {data.query.course ? ` de ${data.query.course.toLowerCase()}` : ""}
-                {data.query.cityName ? ` à ${data.query.cityName}${Number(data.query.radius) > 0 ? ` (+ ${data.query.radius} km)` : ""}` : ""}
+                {(coursePart + cityPart + levelPart).length <= 50 ? coursePart + cityPart + levelPart : (coursePart + cityPart + levelPart).slice(0, 50) + "..."}
             </p>
             <label>Trier par
                 <select><option>Pertinence</option><option>Prix croissant</option><option>Meilleure note</option><option>Disponibilité</option></select>

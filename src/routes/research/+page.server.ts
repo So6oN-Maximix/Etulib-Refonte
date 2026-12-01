@@ -1,5 +1,6 @@
 import type { PageServerLoad } from "./$types";
 import { prisma } from "#lib/server/prisma";
+import { Level } from "@prisma/client";
 import { searchSubjects } from "#lib/autocomplete";
 import { getNextAvailableSlot } from "#lib/utils";
 import { getNearbyCityCodes } from "#lib/server/geo";
@@ -7,10 +8,12 @@ import { getNearbyCityCodes } from "#lib/server/geo";
 const PAGE_SIZE = 10;
 const ALLOWED_RADIUS = new Set([0, 5, 10, 20, 50]);
 
-export const load: PageServerLoad = async ({ url }) => {
+export const load: PageServerLoad = async ({ url, locals }) => {
     const course = (url.searchParams.get("course") ?? "").trim().slice(0, 100);
     const location = (url.searchParams.get("location") ?? "").trim().slice(0, 10);
     const cityName = (url.searchParams.get("cityName") ?? "").trim().slice(0, 100);
+    const validLevels = Object.values(Level) as string[];
+    const levels = url.searchParams.getAll("levels").filter((l): l is Level => validLevels.includes(l));
     const rawRadius = Number(url.searchParams.get("radius"));
     const radius = ALLOWED_RADIUS.has(rawRadius) ? rawRadius : 10;
 
@@ -35,7 +38,11 @@ export const load: PageServerLoad = async ({ url }) => {
         };
     }
     const courses = await prisma.course.findMany({
-        where: { tutorId: { in: profiles.map(p => p.id) }, ...subjectFilter },
+        where: {
+            tutorId: { in: profiles.map(p => p.id) },
+            ...(levels.length > 0 ? { level: { in: levels } } : {}),
+            ...subjectFilter
+        },
         select: { tutorId: true, subject: true, hourlyRate: true, duration: true, mode: true }
     });
 
@@ -118,12 +125,13 @@ export const load: PageServerLoad = async ({ url }) => {
     const tutors = allTutors.slice(start, start + PAGE_SIZE);
 
     return {
-        query: { course, location, cityName, radius: String(radius) },
+        query: { course, location, cityName, radius: String(radius), levels },
         total: matching.length,
         tutors,
         pagination: {
             currentPage,
             totalPages
-        }
+        },
+        user: { ...locals.user }
     };
 };

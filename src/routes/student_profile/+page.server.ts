@@ -107,7 +107,7 @@ export const actions: Actions = {
 
         if (!firstName || !lastName || !email) return fail(400, { action: "infos", error: "Champs invalides" });
         if (!LEVELS.includes(level as Level)) return fail(400, { action: "infos", error: "Niveau invalide" });
-        if (!cleanPhone) return fail(400, { action: "infos", error: "Téléphone invalide" });
+        if (phone && !cleanPhone) return fail(400, { action: "infos", error: "Téléphone invalide" });
 		if (!/^\S+@\S+\.\S+$/.test(email)) return fail(400, { error: "Adresse e-mail invalide" });
 
         try {
