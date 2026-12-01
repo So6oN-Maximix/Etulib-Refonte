@@ -17,6 +17,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     const validLevels = Object.values(Level) as string[];
     const levels = url.searchParams.getAll("levels").filter((l): l is Level => validLevels.includes(l));
     const courseType = (url.searchParams.get("courseType") ?? "TOUS").trim().slice(0, 100);
+    const maxPrice = Number(url.searchParams.get("maxPrice") ?? "40");
 
     const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
 
@@ -42,7 +43,8 @@ export const load: PageServerLoad = async ({ url, locals }) => {
         where: {
             tutorId: { in: profiles.map(p => p.id) },
             ...(levels.length > 0 ? { level: { in: levels } } : {}),
-            ...(courseType !== "TOUS" ? { mode: { in: ["TOUS", courseType] } } : {}),
+            ...(courseType !== "TOUS" ? { mode: { in: ["TOUS" as Mode, courseType as Mode] } } : {}),
+            hourlyRate: { lte: maxPrice },
             ...subjectFilter
         },
         select: { tutorId: true, subject: true, hourlyRate: true, duration: true, mode: true }

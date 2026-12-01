@@ -19,6 +19,8 @@
     let selectedLevels = $state<string[]>(data.query.levels.length > 0 ? data.query.levels : (data.user.student?.level ? [data.user.student.level] : [])); 
     // svelte-ignore state_referenced_locally
     let courseType = $state(data.query.courseType);
+    // svelte-ignore state_referenced_locally
+    let maxPrice = $state(40);
 
     function getPageUrl(targetPage: number) {
         const url = new URL(page.url.href);
@@ -33,7 +35,7 @@
 
     const coursePart = $derived(data.query.course ? ` de ${data.query.course.toLowerCase()}` : "");
     const cityPart = $derived(data.query.cityName ? ` à ${data.query.cityName}${Number(data.query.radius) > 0 ? ` (+ ${data.query.radius} km)` : ""}` : "");
-    const levelPart = $derived(data.query.levels ? ` pour le ${data.query.levels.map(level => FORMAT_LEVEL[level].slice(3)).join(", ")}` : "");
+    const levelPart = $derived(data.query.levels.length > 0 ? ` pour le ${data.query.levels.map(level => FORMAT_LEVEL[level].slice(3)).join(", ")}` : "");
 
     $effect(() => {
         course = data.query.course;
@@ -57,6 +59,7 @@
                     <input type="hidden" name="levels" value={level} />
                 {/each}
                 <input type="hidden" name="courseType" value={courseType} />
+                <input type="hidden" name="maxPrice" value={maxPrice} />
                 <label class="field" style="position: relative;">
                     <span>Matière</span>
                     <Autocomplete bind:value={course} search={searchSubjects} id="course-input" name="course" minChars={1} debounceMs={0} placeholder="Maths, anglais, philosophie…" />
@@ -100,8 +103,8 @@
             {/each}
         </fieldset>
         <fieldset><legend>Tarif maximum</legend>
-            <input type="range" min="15" max="60" value="40" aria-label="Tarif maximum">
-            <output id="pv">40 €/h</output>
+            <input type="range" min="15" max="60" bind:value={maxPrice} aria-label="Tarif maximum">
+            <output id="pv">{maxPrice} €/h</output>
         </fieldset>
         <fieldset><legend>Note minimale</legend>
             <label><input type="radio" name="note" checked> Toutes</label>
@@ -113,7 +116,7 @@
         <div class="results-bar">
             <p>
                 <b>{data.total} professeur{data.total > 1 ? "s" : ""}</b>
-                {(coursePart + cityPart + levelPart).length <= 50 ? coursePart + cityPart + levelPart : (coursePart + cityPart + levelPart).slice(0, 50) + "..."}
+                {(coursePart + cityPart + levelPart).length <= 45 ? coursePart + cityPart + levelPart : (coursePart + cityPart + levelPart).slice(0, 45) + " ..."}
             </p>
             <label>Trier par
                 <select><option>Pertinence</option><option>Prix croissant</option><option>Meilleure note</option><option>Disponibilité</option></select>
