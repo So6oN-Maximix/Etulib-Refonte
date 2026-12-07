@@ -145,7 +145,8 @@
                 </div>
                 <div class="meta">
                     <span class="stars" style="--r:4.9" role="img" aria-label="Note de 4,9 sur 5"></span>
-                    <span><b>4,9</b> <small>(126 avis)</small></span></div>
+                    <span><b>4,9</b> <small>(126 avis)</small></span>
+                </div>
                 <div class="price">{tutor.minRate} €<small>/heure</small></div>
                 <a href="/tutor?id={tutor.id}" class="btn-line">Voir les créneaux</a>
             </li>

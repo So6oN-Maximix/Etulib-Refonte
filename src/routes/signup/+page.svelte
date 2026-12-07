@@ -43,7 +43,7 @@
                     </label>
                 {/if}
                 <div class="auth-row full">
-                    <label><input type="checkbox" required> J'accepte les <a href="/">conditions d'utilisation</a></label>
+                    <label><input type="checkbox" required> J'accepte les <a href="/CGU">conditions d'utilisation</a></label>
                 </div>
                 {#if errorMsg}
                     <p class="form-msg full" role="alert">{errorMsg}</p>

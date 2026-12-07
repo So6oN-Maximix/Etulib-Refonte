@@ -1,13 +1,13 @@
 <script lang="ts">
-    import logoSvg from "#lib/assets/favicon.svg";
+    import logo from "#lib/assets/logo.png";
     let { user, unread } = $props();
 </script>
 
 <header class="site-header">
 	<div class="container header-inner">
 		<a href="/" class="logo">
-			<img src={logoSvg} alt="" class="logo-icon" />
-			<span>Etulib</span>
+			<img src={logo} alt="" class="logo-icon" />
+            <span>Etulib</span>
 		</a>
 		<nav class="main-nav" aria-label="Navigation principale">
 			<a href="/research">Trouver un prof</a>
@@ -50,7 +50,7 @@
         align-items: center;
         gap: 0.6rem;
         font-family: "Bricolage Grotesque", sans-serif;
-        font-size: 1.45rem; 
+        font-size: 1.6rem; 
         font-weight: 700;
         color: var(--ink); 
         letter-spacing: -.03em;
@@ -58,8 +58,8 @@
     }
 
     .logo-icon {
-        width: 32px;
-        height: 32px;
+        width: 55px;
+        height: 55px;
         object-fit: contain;
     }
 

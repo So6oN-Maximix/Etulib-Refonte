@@ -1,6 +1,9 @@
 <script lang="ts">
+    import type { PageProps } from "./$types";
     import Autocomplete from "#lib/components/Autocomplete.svelte";
     import { searchCities, searchSubjects } from "#lib/autocomplete";
+
+    let { data }: PageProps = $props();
     
     let course = $state("");
     let cityName = $state("");
@@ -46,14 +49,9 @@
             <p>Plus de 40 matières, de la grande section à la terminale et au-delà. Choisissez la vôtre, on s'occupe de trouver le bon profil.</p>
         </div>
         <nav class="toc" aria-label="Matières">
-            <a href="/"><span>Mathématiques</span><i></i><b>412 profs</b></a>
-            <a href="/"><span>Français</span><i></i><b>356 profs</b></a>
-            <a href="/"><span>Anglais</span><i></i><b>298 profs</b></a>
-            <a href="/"><span>Physique-Chimie</span><i></i><b>187 profs</b></a>
-            <a href="/"><span>SVT</span><i></i><b>142 profs</b></a>
-            <a href="/"><span>Histoire-Géographie</span><i></i><b>131 profs</b></a>
-            <a href="/"><span>Philosophie</span><i></i><b>74 profs</b></a>
-            <a href="/"><span>Espagnol</span><i></i><b>96 profs</b></a>
+            {#each Object.entries(data.courses) as [subject, number]}
+            <a href="/"><span>{subject}</span><i></i><b>{number} prof{number > 1 ? "s" : ""}</b></a>
+            {/each}
         </nav>
     </div>
 </section>
@@ -73,27 +71,18 @@
     <div class="container">
         <h2>Des professeurs disponibles cette semaine</h2>
         <ul class="tutors">
+            {#each data.firstTutors as tutor}
             <li>
-                <span class="avatar">CM</span>
-                <div class="who"><h3>Camille M.</h3><p>Mathématiques, Lycée et prépa. Agrégée, 8 ans d'expérience.</p></div>
-                <div class="meta"><b>4,9</b> sur 5 <small>(126 avis)</small></div>
-                <div class="price">32 €<small>/heure</small></div>
-                <a href="/" class="btn-line">Voir les créneaux</a>
+                <span class="avatar">{(tutor.firstName[0] + tutor.lastName[0]).toUpperCase()}</span>
+                <div class="who"><h3>{tutor.firstName} {tutor.lastName.toUpperCase()}</h3><p>{tutor.subjects.join(", ")} - {tutor.levels.map(level => level === "SUP" ? "Supérieur" : level.charAt(0) + level.slice(1).toLowerCase()).join(", ")}.</p></div>
+                <div class="meta">
+                    <span class="stars" style="--r:4.9" role="img" aria-label="Note de 4,9 sur 5"></span>
+                    <span><b>4,9</b> <small>(126 avis)</small></span>
+                </div>
+                <div class="price">{tutor.minRate} €<small>/heure</small></div>
+                <a href="/tutor?id={tutor.tutor!.id}" class="btn-line">Voir les créneaux</a>
             </li>
-            <li>
-                <span class="avatar">YB</span>
-                <div class="who"><h3>Yanis B.</h3><p>Anglais, Collège et lycée. Certifié Cambridge C2, en ligne.</p></div>
-                <div class="meta"><b>4,8</b> sur 5 <small>(94 avis)</small></div>
-                <div class="price">26 €<small>/heure</small></div>
-                <a href="/" class="btn-line">Voir les créneaux</a>
-            </li>
-            <li>
-                <span class="avatar">SL</span>
-                <div class="who"><h3>Sophie L.</h3><p>Français, Primaire et collège. Ancienne professeure des écoles.</p></div>
-                <div class="meta"><b>5,0</b> sur 5 <small>(61 avis)</small></div>
-                <div class="price">24 €<small>/heure</small></div>
-                <a href="/" class="btn-line">Voir les créneaux</a>
-            </li>
+            {/each}
         </ul>
     </div>
 </section>
@@ -109,17 +98,7 @@
     </div>
 </section>
 
-<section class="section">
-    <div class="container">
-        <figure class="quote">
-            <blockquote>Ma fille avait peur des maths. Après deux mois avec Camille, elle lève la main en classe.</blockquote>
-            <span class="note" aria-hidden="true">Très bien !</span>
-            <figcaption>Nadia, maman d'une élève de seconde</figcaption>
-        </figure>
-    </div>
-</section>
-
-<section class="section tinted" id="faq">
+<section class="section" id="faq">
     <div class="container split">
         <div class="split-head"><h2>Questions fréquentes</h2></div>
         <div class="faq">
