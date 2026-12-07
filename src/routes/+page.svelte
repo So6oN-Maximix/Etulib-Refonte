@@ -50,7 +50,7 @@
         </div>
         <nav class="toc" aria-label="Matières">
             {#each Object.entries(data.courses) as [subject, number]}
-            <a href="/"><span>{subject}</span><i></i><b>{number} prof{number > 1 ? "s" : ""}</b></a>
+            <a href="/research?course={subject}"><span>{subject}</span><i></i><b>{number} prof{number > 1 ? "s" : ""}</b></a>
             {/each}
         </nav>
     </div>

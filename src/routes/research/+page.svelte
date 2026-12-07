@@ -1,6 +1,7 @@
 <script lang="ts">
     import type { PageProps } from "./$types";
     import { page } from "$app/state";
+    import { goto } from "$app/navigation";
     import Autocomplete from "#lib/components/Autocomplete.svelte";
     import { searchCities, searchSubjects } from "#lib/autocomplete";
     import { FORMAT_MODE, FORMAT_LEVEL } from "#lib/constants";
@@ -28,6 +29,21 @@
         else url.searchParams.set("page", String(targetPage));
         return `${url.pathname}${url.search}`;
     }
+
+    function updateLevelFilter() {
+		const url = new URL(page.url.href);
+		url.searchParams.delete("levels");
+		for (const level of selectedLevels) url.searchParams.append("levels", level);
+		url.searchParams.delete("page");
+		goto(`${url.pathname}${url.search}`);
+	}
+    function updateModeFilter() {
+		const url = new URL(page.url.href);
+		url.searchParams.delete("courseType");
+		url.searchParams.append("courseType", courseType);
+		url.searchParams.delete("page");
+		goto(`${url.pathname}${url.search}`);
+	}
 
     // svelte-ignore state_referenced_locally
     let radius = $state(data.query.radius ?? "10");
@@ -93,13 +109,13 @@
         <fieldset><legend>Niveau</legend>
             {#each ["PRIMAIRE", "COLLEGE", "LYCEE", "SUP"] as level}
                 {@const lowerCaseLevel = FORMAT_LEVEL[level as keyof typeof FORMAT_LEVEL].slice(3)}
-                <label><input type="checkbox" value={level} bind:group={selectedLevels}>{lowerCaseLevel.charAt(0).toUpperCase() + lowerCaseLevel.slice(1)}</label>
+                <label><input type="checkbox" value={level} bind:group={selectedLevels} onchange={updateLevelFilter} />{lowerCaseLevel.charAt(0).toUpperCase() + lowerCaseLevel.slice(1)}</label>
             {/each}
         </fieldset>
         <fieldset><legend>Type de cours</legend>
             {#each Object.keys(FORMAT_MODE) as mode}
                 {@const lowerCaseMode = FORMAT_MODE[mode as keyof typeof FORMAT_MODE]}
-                <label><input type="radio" name="mode" value={mode} bind:group={courseType}>{mode === "TOUS" ? "Tous" : lowerCaseMode.charAt(0).toUpperCase() + lowerCaseMode.slice(1)}</label>
+                <label><input type="radio" name="mode" value={mode} bind:group={courseType} onchange={updateModeFilter} />{mode === "TOUS" ? "Tous" : lowerCaseMode.charAt(0).toUpperCase() + lowerCaseMode.slice(1)}</label>
             {/each}
         </fieldset>
         <fieldset><legend>Tarif maximum</legend>
