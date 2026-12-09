@@ -25,7 +25,7 @@ export function formatHours(minutes: number) { return `${Math.floor(minutes / 60
 type Dispo = { day: number; startMin: number; endMin: number };
 type BookedLesson = { startDate: Date; course: { duration: number } };
 
-export function getNextAvailableSlot(dispos: Dispo[], lessons: BookedLesson[], minDuration = 30): string | null {
+export function getNextAvailableSlot(dispos: Dispo[], lessons: BookedLesson[], minDuration = 30): { label: string; timestamp: number } | null {
     if (dispos.length === 0) return null;
 
     const now = new Date();
@@ -67,12 +67,14 @@ export function getNextAvailableSlot(dispos: Dispo[], lessons: BookedLesson[], m
                             : slotStart.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 
                     const timeStr = `${String(Math.floor(min / 60)).padStart(2, "0")}h${String(min % 60).padStart(2, "0")}`;
-                    return `${dayStr} à ${timeStr}`;
+                    return {
+                        label: `${dayStr} à ${timeStr}`,
+                        timestamp: slotStart.getTime()
+                    };
                 }
             }
         }
     }
-
     return null;
 }
 
@@ -111,4 +113,22 @@ export function formatMsgDate(dateInput: Date) {
         month: "short",
         ...(sameYear ? {} : { year: "2-digit" })
     });
+}
+
+export function getMinutesUntilNext(availabilities: { day: number; startMin: number }[]) {
+	if (!availabilities.length) return Infinity;
+
+	const now = new Date();
+	const currentDay = now.getDay();
+	const currentMin = now.getHours() * 60 + now.getMinutes();
+
+	const delays = availabilities.map(({ day, startMin }) => {
+		const diffDays = (day - currentDay + 7) % 7;
+		let diffMin = diffDays * 1440 + (startMin - currentMin);
+
+		if (diffMin <= 0) diffMin += 7 * 1440;
+		return diffMin;
+	});
+
+	return Math.min(...delays);
 }

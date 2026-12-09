@@ -18,6 +18,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     const levels = url.searchParams.getAll("levels").filter((l): l is Level => validLevels.includes(l));
     const courseType = (url.searchParams.get("courseType") ?? "TOUS").trim().slice(0, 100);
     const maxPrice = Number(url.searchParams.get("maxPrice") ?? "40");
+    const sort = url.searchParams.get("sort") ?? "price_asc";
 
     const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
 
@@ -81,14 +82,10 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
     // Groupement par tuteur
     const disposByTutor = new Map<number, typeof allDispos>();
-    for (const d of allDispos) {
-        disposByTutor.set(d.tutorId, [...(disposByTutor.get(d.tutorId) ?? []), d]);
-    }
+    for (const d of allDispos) disposByTutor.set(d.tutorId, [...(disposByTutor.get(d.tutorId) ?? []), d]);
 
     const lessonsByTutor = new Map<number, typeof upcomingLessons>();
-    for (const l of upcomingLessons) {
-        lessonsByTutor.set(l.tutorId, [...(lessonsByTutor.get(l.tutorId) ?? []), l]);
-    }
+    for (const l of upcomingLessons) lessonsByTutor.set(l.tutorId, [...(lessonsByTutor.get(l.tutorId) ?? []), l]);
 
     const allTutors = matching
         .flatMap((p) => {
@@ -119,7 +116,18 @@ export const load: PageServerLoad = async ({ url, locals }) => {
                 nextAvailability
             }];
         })
-        .sort((a, b) => a.minRate - b.minRate)
+        .sort((a, b) => {
+            if (sort === "availabilities") {
+                const dateA = a.nextAvailability?.timestamp ?? Infinity;
+                const dateB =  b.nextAvailability?.timestamp ?? Infinity;
+                if (dateA !== dateB) return dateA - dateB;
+                return (
+                    a.firstName.localeCompare(b.firstName) ||
+                    a.lastName.localeCompare(b.lastName)
+                );
+            }
+            return a.minRate - b.minRate;
+        })
     
     const total = allTutors.length;
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -129,7 +137,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     const tutors = allTutors.slice(start, start + PAGE_SIZE);
 
     return {
-        query: { course, location, cityName, radius: String(radius), levels, courseType },
+        query: { course, location, cityName, radius: String(radius), levels, courseType, sort },
         total: matching.length,
         tutors,
         pagination: {

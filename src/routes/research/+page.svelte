@@ -22,6 +22,8 @@
     let courseType = $state(data.query.courseType);
     // svelte-ignore state_referenced_locally
     let maxPrice = $state(40);
+    // svelte-ignore state_referenced_locally
+    let sort = $state(data.query.sort);
 
     function getPageUrl(targetPage: number) {
         const url = new URL(page.url.href);
@@ -41,6 +43,13 @@
 		const url = new URL(page.url.href);
 		url.searchParams.delete("courseType");
 		url.searchParams.append("courseType", courseType);
+		url.searchParams.delete("page");
+		goto(`${url.pathname}${url.search}`);
+	}
+    function updateSort() {
+		const url = new URL(page.url.href);
+		url.searchParams.delete("sort");
+		if (sort != "price_asc") url.searchParams.append("sort", sort);
 		url.searchParams.delete("page");
 		goto(`${url.pathname}${url.search}`);
 	}
@@ -135,11 +144,10 @@
                 {(coursePart + cityPart + levelPart).length <= 45 ? coursePart + cityPart + levelPart : (coursePart + cityPart + levelPart).slice(0, 45) + " ..."}
             </p>
             <label>Trier par 
-                <select>
-                    <option>Pertinence</option>
-                    <option>Prix croissant</option>
-                    <option>Meilleure note</option>
-                    <option>Disponibilité</option>
+                <select bind:value={sort} onchange={updateSort}>
+                    <option value="price_asc">Prix croissant</option>
+                    <option value="price_asc">Meilleure note</option>
+                    <option value="availabilities">Disponibilité</option>
                 </select>
             </label>
         </div>
@@ -156,7 +164,7 @@
                         { const modeFormat = FORMAT_MODE[mode as keyof typeof FORMAT_MODE]; }
                         <span>{modeFormat.charAt(0).toUpperCase() + modeFormat.slice(1)}</span>
                         {/each}
-                        <span class="free">Libre {tutor.nextAvailability?.toLowerCase()}</span>
+                        <span class="free">Libre {tutor.nextAvailability?.label.toLowerCase()}</span>
                     </div>
                 </div>
                 <div class="meta">
