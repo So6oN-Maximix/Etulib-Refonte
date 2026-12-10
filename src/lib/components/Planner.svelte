@@ -3,19 +3,19 @@
 		DAYS, START, SLOTS, SLOT_MODES, SLOT_MODE_LABELS,
 		cellsToRanges, rangesToCells,
 		type Cell, type Range, type SlotMode
-	} from '#lib/planner';
+	} from "#lib/planner";
 
 	let { ranges = $bindable([]) }: { ranges?: Range[] } = $props();
 
 	let cells = $state<Cell[]>(rangesToCells(ranges));
-	let brush = $state<SlotMode>('TOUS'); // mode appliqué quand on peint
+	let brush = $state<SlotMode>("TOUS"); // mode appliqué quand on peint
 
 	type Drag = { d: number; s: number; value: Cell; snap: Cell[] };
 	let drag: Drag | null = null;
 	let last = -1;
 
 	function cellIndexAt(e: PointerEvent): number | null {
-		const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-i]');
+		const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-i]");
 		return el ? Number(el.dataset.i) : null;
 	}
 
@@ -82,7 +82,7 @@
 			<div class="day">{day}</div>
 		{/each}
 		{#each Array(SLOTS) as _slot, s}
-			<div class="hour">{s % 2 ? '' : `${START + s / 2} h`}</div>
+			<div class="hour">{s % 2 ? "" : `${START + s / 2} h`}</div>
 			{#each DAYS as _day, d}
 				{@const mode = cells[s * 7 + d]}
 				<div
@@ -101,7 +101,7 @@
 <style>
 	.planner-wrap {
 		--mode-online: var(--ink);
-		--mode-home: #2e7d4f;
+		--mode-home: #d9a323;
 		max-width: 640px;
 	}
 
@@ -131,7 +131,7 @@
 		border-color: var(--ink);
 	}
 
-	.brush-btn[aria-checked='true'] {
+	.brush-btn[aria-checked="true"] {
 		border-color: var(--ink);
 		background: var(--tint);
 		font-weight: 600;
@@ -147,27 +147,31 @@
 	}
 
 	/* couleurs partagées entre la légende et la grille */
-	.swatch[data-mode='EN_LIGNE'],
-	.planner .cell[data-mode='EN_LIGNE'] {
+	.swatch[data-mode="EN_LIGNE"],
+	.planner .cell[data-mode="EN_LIGNE"] {
 		background: var(--mode-online);
 	}
 
-	.swatch[data-mode='DOMICILE'],
-	.planner .cell[data-mode='DOMICILE'] {
+	.swatch[data-mode="DOMICILE"],
+	.planner .cell[data-mode="DOMICILE"] {
 		background: var(--mode-home);
 	}
 
 	/* « les deux » : hachures, lisibles même sans distinguer les couleurs */
-	.swatch[data-mode='TOUS'],
-	.planner .cell[data-mode='TOUS'] {
+	.swatch[data-mode="TOUS"] {
 		background: repeating-linear-gradient(
 			45deg,
-			var(--mode-online) 0 4px,
-			var(--mode-home) 4px 8px
+			var(--mode-online) 0 8px,
+			var(--mode-home) 8px 16px
 		);
+	}
+	.planner .cell[data-mode="TOUS"] {
+		background: transparent;
 	}
 
 	.planner {
+		position: relative;
+		isolation: isolate;
 		display: grid;
 		padding: 0 1rem 1rem 0;
 		grid-template-columns: 48px repeat(7, minmax(0, 1fr));
@@ -180,10 +184,25 @@
 		touch-action: none;
 	}
 
+	.planner::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		top: 0;
+		left: 48px;
+		right: 1rem;
+		bottom: 1rem;
+		background: repeating-linear-gradient(
+			45deg,
+			var(--mode-online) 0 10px,
+			var(--mode-home) 10px 20px
+		);
+	}
+
 	.planner .day {
 		padding: 0.5rem 0;
 		text-align: center;
-		font: 600 0.85rem 'Bricolage Grotesque', sans-serif;
+		font: 600 0.85rem "Bricolage Grotesque", sans-serif;
 		color: var(--ink);
 		background: var(--tint);
 		border-bottom: 1.5px solid var(--ink);
@@ -200,6 +219,7 @@
 
 	.planner .cell {
 		height: 22px;
+		background: #fff;
 		border-top: 1px solid var(--grid);
 		border-left: 1px solid var(--grid);
 		cursor: pointer;
@@ -209,8 +229,8 @@
 		border-top-color: var(--grid-main);
 	}
 
-	.planner .cell:hover {
-		opacity: 0.75;
+	.planner .cell:not(.on):hover {
+		background: var(--tint);
 	}
 
 	.planner .cell.on {
@@ -219,7 +239,7 @@
 
 	/* garde la couleur du mode au survol d'une case déjà peinte */
 	.planner .cell.on:hover {
-		filter: brightness(1.25);
+		box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.3);
 	}
 
 	.planner .cell:nth-child(8n) {
