@@ -1,11 +1,16 @@
 <script lang="ts">
-	import { DAYS, START, SLOTS, cellsToRanges, rangesToCells, type Range } from '#lib/planner';
+	import {
+		DAYS, START, SLOTS, SLOT_MODES, SLOT_MODE_LABELS,
+		cellsToRanges, rangesToCells,
+		type Cell, type Range, type SlotMode
+	} from '#lib/planner';
 
 	let { ranges = $bindable([]) }: { ranges?: Range[] } = $props();
 
-	let cells = $state<boolean[]>(rangesToCells(ranges));
+	let cells = $state<Cell[]>(rangesToCells(ranges));
+	let brush = $state<SlotMode>('TOUS'); // mode appliqué quand on peint
 
-	type Drag = { d: number; s: number; add: boolean; snap: boolean[] };
+	type Drag = { d: number; s: number; value: Cell; snap: Cell[] };
 	let drag: Drag | null = null;
 	let last = -1;
 
@@ -20,7 +25,7 @@
 		const [s1, s2] = [drag.s, Math.floor(i / 7)].sort((a, b) => a - b);
 		const next = [...drag.snap];
 		for (let s = s1; s <= s2; s++) {
-			for (let d = d1; d <= d2; d++) next[s * 7 + d] = drag.add;
+			for (let d = d1; d <= d2; d++) next[s * 7 + d] = drag.value;
 		}
 		cells = next;
 		ranges = cellsToRanges(next);
@@ -30,7 +35,9 @@
 		const i = cellIndexAt(e);
 		if (i === null) return;
 		e.preventDefault();
-		drag = { d: i % 7, s: Math.floor(i / 7), add: !cells[i], snap: [...cells] };
+		// Case déjà peinte avec le mode actif : on efface. Sinon on peint (ou on change le mode).
+		const value: Cell = cells[i] === brush ? null : brush;
+		drag = { d: i % 7, s: Math.floor(i / 7), value, snap: [...cells] };
 		last = i;
 		select(i);
 	}
@@ -52,26 +59,118 @@
 
 <svelte:window {onpointermove} onpointerup={stop} onpointercancel={stop} />
 
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="planner" {onpointerdown}>
-	<div></div>
-	{#each DAYS as day}
-		<div class="day">{day}</div>
-	{/each}
-	{#each Array(SLOTS) as _slot, s}
-		<div class="hour">{s % 2 ? '' : `${START + s / 2} h`}</div>
-		{#each DAYS as _day, d}
-			<div class="cell" class:hr={s % 2 === 0} class:on={cells[s * 7 + d]} data-i={s * 7 + d}></div>
+<div class="planner-wrap">
+	<div class="brush" role="radiogroup" aria-label="Type de créneau à appliquer">
+		{#each SLOT_MODES as mode}
+			<button
+				type="button"
+				role="radio"
+				class="brush-btn"
+				aria-checked={brush === mode}
+				onclick={() => (brush = mode)}
+			>
+				<span class="swatch" data-mode={mode}></span>
+				{SLOT_MODE_LABELS[mode]}
+			</button>
 		{/each}
-	{/each}
+	</div>
+
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div class="planner" {onpointerdown}>
+		<div></div>
+		{#each DAYS as day}
+			<div class="day">{day}</div>
+		{/each}
+		{#each Array(SLOTS) as _slot, s}
+			<div class="hour">{s % 2 ? '' : `${START + s / 2} h`}</div>
+			{#each DAYS as _day, d}
+				{@const mode = cells[s * 7 + d]}
+				<div
+					class="cell"
+					class:hr={s % 2 === 0}
+					class:on={mode !== null}
+					data-mode={mode}
+					data-i={s * 7 + d}
+					title={mode ? SLOT_MODE_LABELS[mode] : undefined}
+				></div>
+			{/each}
+		{/each}
+	</div>
 </div>
 
 <style>
+	.planner-wrap {
+		--mode-online: var(--ink);
+		--mode-home: #2e7d4f;
+		max-width: 640px;
+	}
+
+	/* sélecteur de mode (sert aussi de légende) */
+	.brush {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 0.75rem;
+	}
+
+	.brush-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.45rem 0.9rem;
+		background: #fff;
+		border: 1px solid var(--line);
+		border-radius: 6px;
+		font: inherit;
+		font-size: 0.9rem;
+		font-weight: 500;
+		color: var(--text);
+	}
+
+	.brush-btn:hover {
+		border-color: var(--ink);
+	}
+
+	.brush-btn[aria-checked='true'] {
+		border-color: var(--ink);
+		background: var(--tint);
+		font-weight: 600;
+		color: var(--ink);
+		box-shadow: 0 0 0 2px var(--tint);
+	}
+
+	.swatch {
+		width: 14px;
+		height: 14px;
+		border-radius: 3px;
+		border: 1px solid rgba(27, 42, 107, 0.25);
+	}
+
+	/* couleurs partagées entre la légende et la grille */
+	.swatch[data-mode='EN_LIGNE'],
+	.planner .cell[data-mode='EN_LIGNE'] {
+		background: var(--mode-online);
+	}
+
+	.swatch[data-mode='DOMICILE'],
+	.planner .cell[data-mode='DOMICILE'] {
+		background: var(--mode-home);
+	}
+
+	/* « les deux » : hachures, lisibles même sans distinguer les couleurs */
+	.swatch[data-mode='TOUS'],
+	.planner .cell[data-mode='TOUS'] {
+		background: repeating-linear-gradient(
+			45deg,
+			var(--mode-online) 0 4px,
+			var(--mode-home) 4px 8px
+		);
+	}
+
 	.planner {
 		display: grid;
 		padding: 0 1rem 1rem 0;
 		grid-template-columns: 48px repeat(7, minmax(0, 1fr));
-		max-width: 640px;
 		background: #fff;
 		border: 1.5px solid var(--ink);
 		border-radius: 6px;
@@ -111,12 +210,16 @@
 	}
 
 	.planner .cell:hover {
-		background: var(--tint);
+		opacity: 0.75;
 	}
 
 	.planner .cell.on {
-		background: var(--ink);
 		border-color: rgba(255, 255, 255, 0.22);
+	}
+
+	/* garde la couleur du mode au survol d'une case déjà peinte */
+	.planner .cell.on:hover {
+		filter: brightness(1.25);
 	}
 
 	.planner .cell:nth-child(8n) {

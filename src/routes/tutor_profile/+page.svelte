@@ -159,7 +159,7 @@
 
         <section id="dispos">
             <h2>Mes disponibilités</h2>
-            <p class="planner-hint">Cliquez et glissez pour sélectionner vos plages. Glisser sur une plage déjà choisie la retire.</p>
+            <p class="planner-hint">Choisissez un type de créneau (en ligne, à domicile ou les deux), puis cliquez et glissez pour sélectionner vos plages. Glisser sur une plage déjà peinte de la même couleur la retire ; glisser avec une autre couleur la remplace.</p>
             <form method="POST" action="?/saveAvailability" use:enhance={() => {
                 return async ({ result, update }) => {
                     if (result.type === "success") showToast("Disponibilités enregistrées");

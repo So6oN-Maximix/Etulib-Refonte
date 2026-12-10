@@ -30,7 +30,7 @@ export const load: PageServerLoad = async ({ locals }) => {
         }),
         prisma.availibility.findMany({
             where: { tutorId: locals.user.profileId! },
-            select: { id: true, day: true, startMin: true, endMin: true },
+            select: { id: true, day: true, startMin: true, endMin: true, mode: true },
             orderBy: [{ day: "asc" }, { startMin: "asc" }]
         }),
         prisma.lesson.findMany({
@@ -100,7 +100,8 @@ export const load: PageServerLoad = async ({ locals }) => {
             return {
                 day: availibility.day,
                 start: minutesToTime(availibility.startMin),
-                end: minutesToTime(availibility.endMin)
+                end: minutesToTime(availibility.endMin),
+                mode: availibility.mode
             };
         }),
         lessons: upcomingLessons,
@@ -271,7 +272,8 @@ export const actions: Actions = {
                     tutorId,
                     day: r.day,
                     startMin: timeToMinutes(r.start),
-                    endMin: timeToMinutes(r.end)
+                    endMin: timeToMinutes(r.end),
+                    mode: r.mode
                 }))
             })
         ]);

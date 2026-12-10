@@ -89,6 +89,7 @@ model Availibility {
 	day		   Int			  // Lundi = 0 - Dimanche = 6
 	startMin   Int			  // stocké en minutes 15h30 = 930
 	endMin     Int
+	mode 	   Mode			  @default(TOUS)
 
 	@@index([tutorId])
 }
