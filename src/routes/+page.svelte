@@ -113,7 +113,7 @@
 <section class="cta" id="devenir-tuteur">
     <div class="container cta-inner">
         <div><h2>Vous enseignez ? Rejoignez Etulib.</h2><p>Fixez vos tarifs, choisissez vos horaires et concentrez-vous sur vos élèves.</p></div>
-        <a href="/" class="btn-light">Devenir tuteur</a>
+        <a href="/signup" class="btn-light">Devenir tuteur</a>
     </div>
 </section>
 

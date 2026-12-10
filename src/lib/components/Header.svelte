@@ -11,9 +11,9 @@
 		</a>
 		<nav class="main-nav" aria-label="Navigation principale">
 			<a href="/research">Trouver un prof</a>
-			<a href="#methode">Comment ça marche ?</a>
-			<a href="#engagements">Nos engagements</a>
-			<a href="#faq">Questions</a>
+			<a href="/#methode">Comment ça marche ?</a>
+			<a href="/#engagements">Nos engagements</a>
+			<a href="/#faq">Questions</a>
 		</nav>
 		<div class="auth-buttons ready">
             {#if user}

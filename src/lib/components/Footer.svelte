@@ -1,9 +1,23 @@
 <footer class="site-footer">
 	<div class="container foot">
 		<div><a href="/" class="logo">Etulib</a><p>Le soutien scolaire, en ligne et près de chez vous.</p></div>
-		<div><h4>Élèves et parents</h4><a href="/research">Trouver un prof</a><a href="/">Tarifs</a><a href="/">Aide</a></div>
-		<div><h4>Professeurs</h4><a href="/">Devenir tuteur</a><a href="/">Charte qualité</a></div>
-		<div><h4>Etulib</h4><a href="/">Mentions légales</a><a href="/CGU">CGU</a><a href="/">Contact</a></div>
+		<div>
+			<h4>Élèves et parents</h4>
+			<a href="/research">Trouver un prof</a>
+			<a href="/#faq">Questions fréquentes</a>
+		</div>
+		<div>
+			<h4>Professeurs</h4>
+			<a href="/signup">Devenir tuteur</a>
+			<a href="/">Nos engagements</a>
+		</div>
+		<div>
+			<h4>Etulib</h4>
+			<a href="/legal_notices">Mentions légales</a>
+			<a href="/privacy">Confidentialité</a>
+			<a href="/cgu">CGU</a>
+			<a href="/contact">Contact</a>
+		</div>
 	</div>
 	<div class="container copy">&copy; 2026 Etulib. Tous droits réservés.</div>
 </footer>
