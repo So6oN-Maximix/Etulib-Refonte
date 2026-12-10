@@ -55,6 +55,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         user: { ...tutorUserProfile, creationDate: createdDate.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) },
         bio: tutorBio ? tutorBio.bio : "",
         courses: tutorCourse,
+        subjects: [...new Set(tutorCourse.map(course => course.subject))],
         exp: tutorExp,
         availibilities: getAvailibilities,
         takenLessons: getTakenLessons,

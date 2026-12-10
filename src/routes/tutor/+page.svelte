@@ -74,7 +74,7 @@
             <div>
                 <p class="crumb"><a href="/">Résultats de recherche/</a></p>
                 <h1>{data.user.firstName} {data.user.lastName.toUpperCase()}</h1>
-                <p id="tutor-role">Professeur de ...</p>
+                <p id="tutor-role">Professeur{data.subjects.length > 0 ? " " + data.subjects.join(", ") : ""}</p>
                 <p id="member-since">Membre depuis {data.user.creationDate}</p>
                 <div class="tags">
                     <span>Profil vérifié</span>
