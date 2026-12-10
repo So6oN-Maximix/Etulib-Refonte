@@ -1,11 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { slotToTime, timeToSlot, rangesToCells, cellsToRanges, parseRanges, timeToMinutes, minutesToTime, slotAcceptsCourse } from "./planner";
+import { slotToTime, timeToSlot, rangesToCells, cellsToRanges, parseRanges, timeToMinutes, minutesToTime, slotAcceptsCourse, START, END } from "./planner";
 
 describe("Conversions horaires du planner", () => {
 	it("convertit correctement un index de slot en heure et inversement", () => {
-		expect(slotToTime(0)).toBe("08:00");
-		expect(slotToTime(3)).toBe("09:30");
-		expect(timeToSlot("09:30")).toBe(3);
+		const h = String(START).padStart(2, "0");
+		expect(slotToTime(0)).toBe(`${h}:00`);
+		expect(slotToTime(1)).toBe(`${h}:30`);
+		expect(timeToSlot(`${h}:30`)).toBe(1);
 		expect(timeToSlot("invalide")).toBeNaN();
 	});
 
@@ -62,7 +63,7 @@ describe("parseRanges (validation serveur)", () => {
 		expect(parseRanges("not-json")).toBeNull();
 		expect(parseRanges(JSON.stringify([{ day: 7, start: "09:00", end: "10:00" }]))).toBeNull();
 		expect(parseRanges(JSON.stringify([{ day: 0, start: "12:00", end: "10:00" }]))).toBeNull();
-		expect(parseRanges(JSON.stringify([{ day: 0, start: "07:00", end: "09:00" }]))).toBeNull();
+		expect(parseRanges(JSON.stringify([{ day: 0, start: "23:00", end: `${END + 1}:00` }]))).toBeNull();
 	});
 });
 

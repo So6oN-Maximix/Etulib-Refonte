@@ -43,7 +43,7 @@ describe("getNextAvailableSlot", () => {
 
 	it("respecte la marge de 1h minimum pour un créneau aujourd'hui", () => {
 		const dispos = [{ day: 0, startMin: 600, endMin: 840 }];
-		expect(getNextAvailableSlot(dispos, [], 60)).toBe("Aujourd'hui à 11h30");
+		expect(getNextAvailableSlot(dispos, [], 60)?.label).toBe("Aujourd'hui à 11h30");
 	});
 
 	it("saute les créneaux qui chevauchent un cours déjà réservé", () => {
@@ -51,11 +51,11 @@ describe("getNextAvailableSlot", () => {
 		const lessons = [
 			{ startDate: new Date(2026, 10, 16, 14, 0), course: { duration: 60 } }
 		];
-		expect(getNextAvailableSlot(dispos, lessons, 60)).toBe("Aujourd'hui à 15h00");
+		expect(getNextAvailableSlot(dispos, lessons, 60)?.label).toBe("Aujourd'hui à 15h00");
 	});
 
 	it("passe au lendemain si plus aucun créneau n'est libre aujourd'hui", () => {
 		const dispos = [{ day: 1, startMin: 540, endMin: 660 }];
-		expect(getNextAvailableSlot(dispos, [], 60)).toBe("Demain à 09h00");
+		expect(getNextAvailableSlot(dispos, [], 60)?.label).toBe("Demain à 09h00");
 	});
 });
