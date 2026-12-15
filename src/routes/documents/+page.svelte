@@ -28,13 +28,6 @@
     </div>
 </section>
 
-{#if data.totalAttachments === 0}
-<div class="empty">
-    <p><b>Aucun document échangé pour l'instant.</b></p>
-    <p>Vous avez {data.lessonCount} cours {data.isTutor ? "avec cet élève" : "avec ce professeur"}. Ajoutez des exercices, des notes ou des corrigés depuis la page d'un cours.</p>
-    <a href="/lesson_details?id={data.uploadLesson.id}" class="btn-search">Ajouter un document au cours de {sanitizeText(data.uploadLesson.subject) in FORMAT_SUBJECTS ? FORMAT_SUBJECTS[sanitizeText(data.uploadLesson.subject) as keyof typeof FORMAT_SUBJECTS] : data.uploadLesson.subject.toLowerCase()}</a>
-</div>
-{:else}
 <div class="container layout">
     <aside class="side-nav" aria-label="Matières" use:scrollSpy>
         {#each data.attachments as attachment, index}
@@ -51,9 +44,12 @@
                 <li>
                     <div class="date"><b>{lesson.startDate[0]}</b>{lesson.startDate[1]}</div>
                     <div>
-                        <div class="who">
-                            <h3>{lesson.theme}</h3>
-                            <p>{(lesson.longDate.charAt(0).toUpperCase() + lesson.longDate.slice(1))} · {formatDuration(lesson.rawStartDate.getHours() * 60 + lesson.rawStartDate.getMinutes())} à {formatDuration(lesson.endDate.getHours() * 60 + lesson.endDate.getMinutes())}</p>
+                        <div class="session-head">
+                            <div class="who">
+                                <h3>{lesson.theme}</h3>
+                                <p>{(lesson.longDate.charAt(0).toUpperCase() + lesson.longDate.slice(1))} · {formatDuration(lesson.rawStartDate.getHours() * 60 + lesson.rawStartDate.getMinutes())} à {formatDuration(lesson.endDate.getHours() * 60 + lesson.endDate.getMinutes())}</p>
+                            </div>
+                            <a href="/lesson_details?id={lesson.id}" class="btn-line">Voir le cours</a>
                         </div>
                         {#if lesson.attachments.length > 0}
                         <ul class="docs">
@@ -79,7 +75,6 @@
         {/each}
     </div>
 </div>
-{/if}
 
 <style>
     @import "#lib/styles/profiles.css";
@@ -102,6 +97,14 @@
         gap: 1.25rem;
         padding: 1.4rem 0;
         border-bottom: 1px solid var(--line);
+    }
+
+    .session-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: .75rem 1rem;
     }
 
     .docs {
@@ -138,36 +141,5 @@
         font-size: .9rem;
         font-style: italic;
         color: var(--muted);
-    }
-
-    .empty .btn-search {
-        display: inline-block;
-        margin-top: .5rem;
-        padding: .8rem 1.5rem;
-        border: 1.5px solid var(--ink);
-        border-radius: 6px;
-        box-shadow: 4px 4px 0 rgba(27, 42, 107, .22);
-        transition: transform .12s ease, box-shadow .12s ease;
-    }
-
-    .empty .btn-search:hover {
-        transform: translate(-1px, -1px);
-        box-shadow: 5px 5px 0 rgba(27, 42, 107, .3);
-    }
-
-    .empty .btn-search:active {
-        transform: translate(3px, 3px);
-        box-shadow: 1px 1px 0 rgba(27, 42, 107, .3);
-    }
-
-    .empty .btn-search:focus-visible {
-        outline: 2px solid var(--ink);
-        outline-offset: 3px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-        .empty .btn-search {
-            transition: none;
-        }
     }
 </style>

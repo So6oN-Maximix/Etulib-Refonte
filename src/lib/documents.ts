@@ -1,5 +1,5 @@
-export function groupBySubject<A extends {id: number, originalName: String, size: number, createdAt: Date, mimeType: String, user: { id: number, firstName: String, lastName: String }}>(lessons: { course: { subject: string, duration: number }; theme: string | null; attachments: A[], startDate: Date }[]) {
-    const groups = new Map<string, { theme: string | null; attachments: A[], startDate: String[], rawStartDate: Date, endDate: Date, longDate: String }[]>();
+export function groupBySubject<A extends {id: number, originalName: String, size: number, createdAt: Date, mimeType: String, user: { id: number, firstName: String, lastName: String }}>(lessons: { id: number, course: { subject: string, duration: number }; theme: string | null; attachments: A[], startDate: Date }[]) {
+    const groups = new Map<string, { id: number, theme: string | null; attachments: A[], startDate: String[], rawStartDate: Date, endDate: Date, longDate: String }[]>();
 
     for (const lesson of lessons) {
         const list = groups.get(lesson.course.subject) ?? [];
@@ -7,6 +7,7 @@ export function groupBySubject<A extends {id: number, originalName: String, size
         const formattedLongDate = lesson.startDate.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
         const endDate = new Date(lesson.startDate.getTime() + lesson.course.duration * 60_000);
         list.push({
+            id: lesson.id,
             theme: lesson.theme,
             attachments: lesson.attachments.map(attachment => {
                 const nameSplit = attachment.originalName.split(".");

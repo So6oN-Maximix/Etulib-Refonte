@@ -59,18 +59,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
     const grouped = groupBySubject(getAllAttachments);
     const totalAttachments = grouped.reduce((total, subject) => total + subject.attachmentCount, 0);
-    const attachments = totalAttachments > 0 ? grouped : [];
-
-    const target = getAllAttachments.findLast((lesson) => lesson.startDate >= new Date()) ?? getAllAttachments[0];
 
     return {
-        attachments,
+        attachments: grouped,
         userId: locals.user.id,
         childId: isTutor ? null : studentId,
         isTutor,
         contact,
-        totalAttachments,
-        lessonCount: getAllAttachments.length,
-        uploadLesson: { id: target.id, subject: target.course.subject }
+        totalAttachments
     };
 };
