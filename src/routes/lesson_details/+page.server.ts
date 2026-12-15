@@ -9,16 +9,16 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
     const idString = url.searchParams.get("id");
 
-    const LessonId = Number(idString);
-    if (!idString || Number.isNaN(LessonId)) throw error(400, "Identifiant du cours manquant ou invalide");
+    const lessonId = Number(idString);
+    if (!idString || Number.isNaN(lessonId)) throw error(400, "Identifiant du cours manquant ou invalide");
 
-    if (!(await getLessonAccess(locals.user, LessonId))) throw error(403, "Accès refusé");
+    if (!(await getLessonAccess(locals.user, lessonId))) throw error(403, "Accès refusé");
 
     const myId = locals.user.id;
 
-    const [LessonInfos, getAttachments] = await Promise.all([
+    const [LessonInfos, getAttachments, notes] = await Promise.all([
         prisma.lesson.findUnique({
-            where: { id: LessonId },
+            where: { id: lessonId },
             select: {
                 course: true,
                 startDate: true,
@@ -47,7 +47,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
             }
         }),
         prisma.attachment.findMany({
-            where: { lessonId: LessonId },
+            where: { lessonId },
             orderBy: { createdAt: "desc" },
             select: {
                 id: true,
@@ -57,6 +57,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
                 userId: true,
                 user: { select: { firstName: true } }
             }
+        }),
+        prisma.note.findFirst({
+            where: { userId: locals.user.id, lessonId },
+            select: { note: true, message: true}
         })
     ]);
 
@@ -72,7 +76,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
             ...file,
             mine: userId === myId,
             sender: userId === myId ? "vous" : user.firstName
-        }))
+        })),
+        notes
     }
 };
 
@@ -137,5 +142,31 @@ export const actions: Actions = {
         await prisma.attachment.delete({ where: { id: attachment.id } });
         await removeStored(attachment.filename);
         return { action: "delete", success: true };
+    },
+
+    note: async ({ request, locals, url }) => {
+        const auth = await authorize(locals, url);
+        if (!auth) return fail(403, { action: "note", error: "Accès refusé" });
+
+        const userPreviousNote = await prisma.note.findFirst({
+            where: { userId: locals.user?.id, lessonId: auth.lessonId },
+            select: { id: true }
+        });
+        if (userPreviousNote) return fail(409, { action: "note", error: "Vous avez déjà noté l'élève sur ce cours"});
+
+        const formData = await request.formData();
+
+        const rating = Number(formData.get("rating") ?? 0);
+        const message = String(formData.get("message") ?? "").trim();
+
+        await prisma.note.create({
+            data: {
+                userId: locals.user!.id,
+                lessonId: auth.lessonId,
+                note: rating,
+                message
+            }
+        });
+        return { action: "note", success: true };
     }
 };

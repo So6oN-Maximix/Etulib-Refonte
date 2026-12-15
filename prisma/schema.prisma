@@ -25,6 +25,7 @@ model User {
 	student      StudentProfile?
 	attachments  Attachment[]
 	sessions	 Session[]
+	notes		 Note[]
 	createdAt	 DateTime 		 @default(now())
 	updatedAt    DateTime 		 @updatedAt
 }
@@ -137,8 +138,21 @@ model Lesson {
 	rating         Int?
 	review         String?
 	attachments	   Attachment[]
+	notes		   Note[]
 
 	@@unique([tutorId, startDate])
+}
+
+model Note {
+	id			Int			@id @default(autoincrement())
+	userId		Int
+	user		User		@relation(fields: [userId], references: [id], onDelete: Cascade)
+	lessonId	Int
+	lesson		Lesson		@relation(fields: [lessonId], references: [id], onDelete: Cascade)
+	note		Float
+	message		String?
+
+	@@unique([lessonId, userId])
 }
 
 model Conversation {

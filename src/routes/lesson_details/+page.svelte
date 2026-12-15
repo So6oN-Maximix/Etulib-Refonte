@@ -15,6 +15,38 @@
     let over = $state(false);
     let sizeError = $state("");
 
+    let rating = $state(0);
+    let hoverRating = $state<number | null>(null);
+    const shown = $derived(hoverRating ?? rating);
+    const note = $derived(data.notes ?? null);
+    const GAP = 4;
+    let pickerWidth = $state(0);
+
+    const fillPercent = $derived.by(() => {
+        if (!pickerWidth) return (shown / 5) * 100;
+        const cell = pickerWidth / 5;
+        const glyph = cell - GAP;
+        const full = Math.floor(shown);
+        const frac = shown - full;
+        return ((full * cell + frac * glyph) / pickerWidth) * 100;
+    });
+
+    function ratingAt(e: MouseEvent): number {
+        const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+        const cell = rect.width / 5;
+        const x = Math.min(Math.max(e.clientX - rect.left, 0), rect.width - 0.01);
+        const i = Math.floor(x / cell);
+        const frac = Math.min((x - i * cell) / (cell - GAP), 1);
+        return i + Math.max(0.5, Math.ceil(frac * 2) / 2);
+    }
+
+    function onStarKey(e: KeyboardEvent) {
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") rating = Math.min(5, rating + 0.5);
+        else if (e.key === "ArrowLeft" || e.key === "ArrowDown") rating = Math.max(0, rating - 0.5);
+        else return;
+        e.preventDefault();
+    }
+
     const lessonId = $derived(page.url.searchParams.get("id"));
 
     const ext = (name: string) => (name.split(".").pop() ?? "").slice(0, 4).toUpperCase();
@@ -135,18 +167,54 @@
 
         <section id="avis">
             <h2>Votre avis</h2>
-            <form class="form" id="review-form">
+            {#if note}
+            <div class="my-note">
+                <div class="note-head">
+                    <span class="stars note-stars" style="--r:{note.note}" role="img" aria-label="Note : {note.note} sur 5"></span>
+                    <span class="rating-display">{Number(note.note).toFixed(1)} / 5</span>
+                </div>
+                {#if note.message}
+                <p class="note-message">{note.message}</p>
+                {:else}
+                <p class="no-doc-session">Aucun commentaire.</p>
+                {/if}
+            </div>
+            {:else}
+            <form method="POST" action="?id={lessonId}&/note" class="form" use:enhance={() => {
+                return async ({ result, update }) => {
+                    if (result.type === "success") showToast("Note envoyé");
+                    update();
+                };
+            }}>
                 <div class="full star-field">
                     <span class="star-label">Note</span>
                     <div class="star-picker-wrap">
-                        <div class="stars star-picker" id="star-picker" style="--r:0" aria-label="Choisir une note sur 5"></div>
-                        <span class="rating-display" id="rating-display">0.0 / 5</span>
-                        <input type="hidden" name="rating" id="rating-input" value="0" required>
+                        <div
+                            class="stars star-picker"
+                            class:previewing={hoverRating !== null}
+                            id="star-picker"
+                            style="--r:{shown}; --p:{fillPercent}%"
+                            bind:clientWidth={pickerWidth}
+                            role="slider"
+                            tabindex="0"
+                            aria-label="Note sur 5"
+                            aria-valuemin="0"
+                            aria-valuemax="5"
+                            aria-valuenow={rating}
+                            aria-valuetext="{rating} sur 5"
+                            onpointermove={e => hoverRating = ratingAt(e)}
+                            onpointerleave={() => hoverRating = null}
+                            onclick={e => rating = ratingAt(e)}
+                            onkeydown={onStarKey}
+                        ></div>
+                        <span class="rating-display" class:previewing={hoverRating !== null} id="rating-display">{shown.toFixed(1)} / 5</span>
+                        <input type="hidden" name="rating" id="rating-input" value={rating}>
                     </div>
                 </div>
-                <label class="full">Commentaire<textarea name="review" placeholder="Comment s'est passé le cours ?"></textarea></label>
+                <label class="full">Commentaire<textarea name="message" placeholder={data.user?.role == "TUTOR" ? "L'élève était-il suffisaemment impliqué dans le cours ?" : "Le cours était-il en adéquation avec vos attentes ?"}></textarea></label>
                 <button type="submit" class="btn-search">Publier mon avis</button>
             </form>
+            {/if}
         </section>
     </div>
 
@@ -286,5 +354,44 @@
         width: 36px;
         height: 36px;
         display: inline-block;
+    }
+
+    .star-picker.previewing {
+        background-image: linear-gradient(90deg, #6f7fc4 var(--p), #cdd4ef var(--p));
+    }
+
+    .rating-display.previewing {
+        color: var(--muted);
+    }
+
+    .star-picker:focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    .my-note {
+        max-width: 680px;
+        padding: 1.25rem 1.5rem;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-left: 2px solid var(--margin);
+        border-radius: 6px;
+    }
+
+    .note-head {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: .6rem;
+    }
+
+    .note-stars {
+        font-size: 1.6rem;
+    }
+
+    .note-message {
+        white-space: pre-line;
+        overflow-wrap: anywhere;
     }
 </style>
