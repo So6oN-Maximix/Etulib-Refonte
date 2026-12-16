@@ -78,7 +78,7 @@
                 <p id="member-since">Membre depuis {data.user.creationDate}</p>
                 <div class="tags">
                     <span>Profil vérifié</span>
-                    <span><b>4,9</b> sur 5 (126 avis)</span>
+                    <span><b>{(data.receivedRatings.reduce((acc, val) => acc + val, 0) / data.receivedRatings.length).toFixed(1)}</b> sur 5 ({data.receivedRatings.length} avis)</span>
                 </div>
             </div>
         </div>

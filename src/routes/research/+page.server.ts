@@ -136,10 +136,34 @@ export const load: PageServerLoad = async ({ url, locals }) => {
     const start = (currentPage - 1) * PAGE_SIZE;
     const tutors = allTutors.slice(start, start + PAGE_SIZE);
 
+    const ratings = await prisma.note.findMany({
+        where: { receiver: { tutor: { id: { in: tutors.map(t => t.id) } } } },
+        select: { note: true, receiver: { select: { tutor: { select: { id: true } } } } }
+    });
+    const notesByTutor = new Map<number, number[]>();
+    for (const r of ratings) {
+        const tutorId = r.receiver.tutor?.id;
+        if (tutorId != null) notesByTutor.set(tutorId, [...(notesByTutor.get(tutorId) ?? []), r.note]);
+    }
+
+    const tutorsWithStats = tutors.map(t => {
+        const tutorNotes = notesByTutor.get(t.id) ?? [];
+        const count = tutorNotes.length;
+        const average = count > 0
+            ? Number((tutorNotes.reduce((sum, n) => sum + n, 0) / count).toFixed(1))
+            : null;
+
+        return {
+            ...t,
+            rating: average,
+            reviewCount: count
+        };
+    });
+
     return {
         query: { course, location, cityName, radius: String(radius), levels, courseType, sort },
         total: matching.length,
-        tutors,
+        tutors: tutorsWithStats,
         pagination: {
             currentPage,
             totalPages

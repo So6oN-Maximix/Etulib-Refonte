@@ -11,7 +11,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
     const id = Number(idString);
     if (!idString || Number.isNaN(id)) throw error(400, "Identifiant du professeur manquant ou invalide.");
 
-    const [tutorUserProfile, tutorBio, tutorCourse, tutorExp, getAvailibilities, getTakenLessons, getChildrens] = await Promise.all([
+    const [tutorUserProfile, tutorBio, tutorCourse, tutorExp, getAvailibilities, getTakenLessons, getChildrens, receivedRatings] = await Promise.all([
         prisma.user.findFirst({
             where: { tutor: { id } },
             select: { firstName: true, lastName: true, createdAt: true }
@@ -44,7 +44,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
                 where: { parentId: locals.user.profileId! },
                 select: { id: true, user: { select: { firstName: true, lastName: true } } }
             })
-            : Promise.resolve([] as { id: number; user: { firstName: string; lastName: string } }[])
+            : Promise.resolve([] as { id: number; user: { firstName: string; lastName: string } }[]),
+        prisma.note.findMany({
+            where: { receiver: { tutor: { id } } },
+            select: { note: true }
+        })
     ]);
 
     if (!tutorUserProfile) throw error(400, "Professeur introuvable");
@@ -59,7 +63,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
         exp: tutorExp,
         availibilities: getAvailibilities,
         takenLessons: getTakenLessons,
-        childrens: getChildrens
+        childrens: getChildrens,
+        receivedRatings: receivedRatings.map(rating => rating.note)
     };
 };
 

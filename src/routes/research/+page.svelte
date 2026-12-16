@@ -168,8 +168,12 @@
                     </div>
                 </div>
                 <div class="meta">
-                    <span class="stars" style="--r:4.9" role="img" aria-label="Note de 4,9 sur 5"></span>
-                    <span><b>4,9</b> <small>(126 avis)</small></span>
+                    {#if tutor.rating !== null}
+                    <span class="stars" style="--r:{tutor.rating.toFixed(1)}" role="img" aria-label="Note de {tutor.rating.toFixed(1)} sur 5"></span>
+                    <span><b>{tutor.rating.toFixed(1)}</b> <small>({tutor.reviewCount} avis)</small></span>
+                    {:else}
+                    <span class="no-rating">Pas encore d'avis</span>
+                    {/if}
                 </div>
                 <div class="price">{tutor.minRate} €<small>/heure</small></div>
                 <a href="/tutor?id={tutor.id}" class="btn-line">Voir les créneaux</a>
@@ -275,5 +279,11 @@
         background: var(--ink);
         border-color: var(--ink);
         color: #fff
+    }
+
+    .no-rating {
+        font-size: .9rem;
+        font-style: italic;
+        color: var(--muted);
     }
 </style>
