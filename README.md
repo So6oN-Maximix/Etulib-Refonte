@@ -30,7 +30,7 @@ Cette version est une refonte de [Etulib](https://github.com/So6oN-Maximix/Etuli
 | Espace tuteur            | Liste de ses cours et de ses élèves, calendrier des cours                                                                                        |
 | Détails d'un cours       | Pièces jointes chiffrées échangées entre participants et système d'évaluation (note et commentaire entre tuteur, élève et parent)                |
 | Documents                | Page de documents accessible aux tuteurs et aux élèves, avec un état vide quand il n'y a rien à afficher                                         |
-| Pages d'information      | Pages publiques accessibles sans connexion (`/CGU`, `/privacy`, `/legal_notices`, `/contact`)                                                    |
+| Pages d'information      | Pages publiques accessibles sans connexion (`/cgu`, `/privacy`, `/legal_notices`, `/contact`)                                                    |
 
 ## Structure
 
@@ -42,6 +42,7 @@ src/
   routes/             pages et endpoints SvelteKit
   tests/
     usecases/         tests fonctionnels par persona (visiteur, élève, parent, tuteur, sécurité)
+    unitary/          tests unitaires des fonctionnalités (planner, lesson, autocomplete, securité, slots, élève, upload, utils)
 prisma/
   schema.prisma       modèle de données (User, Session, Lesson, Note, Conversation, Message, Attachment, etc.)
   seed.ts             jeu de données de départ
