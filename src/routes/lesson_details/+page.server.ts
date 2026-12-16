@@ -59,7 +59,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
             }
         }),
         prisma.note.findFirst({
-            where: { userId: locals.user.id, lessonId },
+            where: { senderId: locals.user.id, lessonId },
             select: { note: true, message: true}
         })
     ]);
@@ -146,27 +146,48 @@ export const actions: Actions = {
 
     note: async ({ request, locals, url }) => {
         const auth = await authorize(locals, url);
-        if (!auth) return fail(403, { action: "note", error: "Accès refusé" });
+        if (!auth || !locals.user) return fail(403, { action: "note", error: "Accès refusé" });
 
         const userPreviousNote = await prisma.note.findFirst({
-            where: { userId: locals.user?.id, lessonId: auth.lessonId },
+            where: { senderId: locals.user.id, lessonId: auth.lessonId },
             select: { id: true }
         });
-        if (userPreviousNote) return fail(409, { action: "note", error: "Vous avez déjà noté l'élève sur ce cours"});
+        if (userPreviousNote) return fail(409, { action: "note", error: "Vous avez déjà noté ce cours" });
 
         const formData = await request.formData();
-
-        const rating = Number(formData.get("rating") ?? 0);
+        const rating = Number(formData.get("rating"));
         const message = String(formData.get("message") ?? "").trim();
+
+        if (!Number.isFinite(rating) || rating < 1 || rating > 5) return fail(400, { action: "note", error: "La note doit être comprise entre 1 et 5" });
+
+        const lesson = await prisma.lesson.findUnique({
+            where: { id: auth.lessonId },
+            select: {
+                tutor: { select: { userId: true } },
+                student: { select: { userId: true } }
+            }
+        });
+
+        if (!lesson) return fail(404, { action: "note", error: "Cours introuvable" });
+
+        const receiverId =
+            lesson.tutor.userId === locals.user.id
+                ? lesson.student.userId
+                : lesson.student.userId === locals.user.id
+                    ? lesson.tutor.userId
+                    : null;
+        if (!receiverId) return fail(403, { action: "note", error: "Vous ne participez pas à ce cours" });
 
         await prisma.note.create({
             data: {
-                userId: locals.user!.id,
+                senderId: locals.user.id,
+                receiverId,
                 lessonId: auth.lessonId,
                 note: rating,
-                message
+                message: message || null
             }
         });
+
         return { action: "note", success: true };
     }
 };

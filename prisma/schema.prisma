@@ -14,20 +14,21 @@ datasource db {
 }
 
 model User {
-	id           Int      		 @id @default(autoincrement())
-	email        String  	     @unique
-	passwordHash String
-	firstName    String
-	lastName     String
-	role         Role  		     @default(STUDENT)
-	tutor        TutorProfile?
-	parent       ParentProfile?
-	student      StudentProfile?
-	attachments  Attachment[]
-	sessions	 Session[]
-	notes		 Note[]
-	createdAt	 DateTime 		 @default(now())
-	updatedAt    DateTime 		 @updatedAt
+	id            Int      		   @id @default(autoincrement())
+	email         String  	       @unique
+	passwordHash  String
+	firstName     String
+	lastName      String
+	role          Role  		     @default(STUDENT)
+	tutor         TutorProfile?
+	parent        ParentProfile?
+	student       StudentProfile?
+	attachments   Attachment[]
+	sessions	  Session[]
+	sendNotes	  Note[]		   @relation("SendNotes")
+	receivedNotes Note[]		   @relation("ReceivedNotes")
+	createdAt	  DateTime 		   @default(now())
+	updatedAt     DateTime 		   @updatedAt
 }
 
 model Session {
@@ -135,8 +136,6 @@ model Lesson {
 	courseId       Int
 	startDate      DateTime
     theme          String?
-	rating         Int?
-	review         String?
 	attachments	   Attachment[]
 	notes		   Note[]
 
@@ -145,14 +144,16 @@ model Lesson {
 
 model Note {
 	id			Int			@id @default(autoincrement())
-	userId		Int
-	user		User		@relation(fields: [userId], references: [id], onDelete: Cascade)
+	senderId	Int
+	sender		User		@relation("SendNotes", fields: [senderId], references: [id], onDelete: Cascade)
+	receiverId	Int
+	receiver	User		@relation("ReceivedNotes", fields: [receiverId], references: [id], onDelete: Cascade)
 	lessonId	Int
 	lesson		Lesson		@relation(fields: [lessonId], references: [id], onDelete: Cascade)
 	note		Float
 	message		String?
 
-	@@unique([lessonId, userId])
+	@@unique([lessonId, senderId])
 }
 
 model Conversation {
