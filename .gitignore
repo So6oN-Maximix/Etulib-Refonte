@@ -10,7 +10,9 @@ node_modules
 
 # Uploads
 /uploads
-/src/lib/assets/*.png
+/src/lib/assets/*.jpg
+/src/lib/assets/Etulib_logo.png
+/src/lib/assets/*.svg
 
 # OS
 .DS_Store
