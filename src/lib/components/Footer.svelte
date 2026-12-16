@@ -9,7 +9,7 @@
 		<div>
 			<h4>Professeurs</h4>
 			<a href="/signup">Devenir tuteur</a>
-			<a href="/">Nos engagements</a>
+			<a href="/#engagements">Nos engagements</a>
 		</div>
 		<div>
 			<h4>Etulib</h4>
