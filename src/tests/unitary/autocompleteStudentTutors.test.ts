@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { norm, searchSubjects } from "./autocomplete";
-import { summarizeTutors } from "./studentTutors";
+import { norm, searchSubjects } from "../../lib/autocomplete";
+import { summarizeTutors } from "../../lib/studentTutors";
 
 describe("Autocomplete (matières)", () => {
 	it("normalise les accents et la casse", () => {

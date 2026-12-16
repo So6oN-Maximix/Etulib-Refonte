@@ -7,7 +7,7 @@ const env = vi.hoisted(() => ({ MESSAGE_KEY_V1: "ab".repeat(32), UPLOAD_DIR: "" 
 vi.mock("$env/dynamic/private", () => ({ env }));
 vi.mock("$app/env/private", () => env);
 
-import { MAX_FILE_SIZE, MAX_FILES_PER_UPLOAD, cleanFileName, detectType, readDecrypted, removeStored, saveEncrypted } from "./uploads";
+import { MAX_FILE_SIZE, MAX_FILES_PER_UPLOAD, cleanFileName, detectType, readDecrypted, removeStored, saveEncrypted } from "../../lib/server/uploads";
 
 const PDF = Buffer.from("%PDF-1.7\n%contenu");
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);

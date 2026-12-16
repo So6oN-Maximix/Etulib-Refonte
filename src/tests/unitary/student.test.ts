@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const findFirst = vi.hoisted(() => vi.fn());
 const findMany = vi.hoisted(() => vi.fn());
-vi.mock("./prisma", () => ({ prisma: { studentProfile: { findFirst, findMany } } }));
+vi.mock("../../lib/server/prisma", () => ({ prisma: { studentProfile: { findFirst, findMany } } }));
 
-import { resolveStudent } from "./student";
+import { resolveStudent } from "../../lib/server/student";
 
 const makeLocals = (user: unknown) => ({ user }) as unknown as App.Locals;
 const parent = makeLocals({ id: 10, role: "PARENT", profileId: 1 });

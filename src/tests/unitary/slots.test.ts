@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildSlots, fromStoredDate } from "./slots";
+import { buildSlots, fromStoredDate } from "../../lib/slots";
 
 describe("fromStoredDate", () => {
 	it("reconstruit une date locale à partir des composantes UTC", () => {

@@ -1,4 +1,4 @@
-name: Tests Unitaires
+name: Tests CI
 
 on:
   push:
@@ -7,7 +7,8 @@ on:
     branches: ["**"]
 
 jobs:
-  test:
+  unit-tests:
+    name: Tests Unitaires
     runs-on: ubuntu-latest
 
     steps:
@@ -30,5 +31,33 @@ jobs:
           npx prisma generate --generator client
           npx svelte-kit sync
 
-      - name: Lancer Vitest
-        run: npm test
+      - name: Lancer les tests unitaires
+        run: npm run test:unit
+
+  user-tests:
+    name: Tests Utilisateurs (Use Cases)
+    runs-on: ubuntu-latest
+    needs: unit-tests
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Générer les types Prisma et SvelteKit
+        env:
+          DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
+        run: |
+          npx prisma generate --generator client
+          npx svelte-kit sync
+
+      - name: Lancer les tests utilisateurs
+        run: npm run test:user

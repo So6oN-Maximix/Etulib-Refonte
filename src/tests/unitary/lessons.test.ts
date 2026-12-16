@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const findFirst = vi.hoisted(() => vi.fn());
-vi.mock("./prisma", () => ({ prisma: { lesson: { findFirst } } }));
+vi.mock("../../lib/server/prisma", () => ({ prisma: { lesson: { findFirst } } }));
 
-import { getLessonAccess } from "./lessons";
+import { getLessonAccess } from "../../lib/server/lessons";
 
 type User = Parameters<typeof getLessonAccess>[0];
 const makeUser = (id?: number | null) => ({ id }) as unknown as User;

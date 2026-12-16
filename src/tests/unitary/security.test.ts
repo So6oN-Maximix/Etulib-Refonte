@@ -5,8 +5,8 @@ vi.mock("$app/env/private", () => ({
 	UPLOAD_DIR: "/tmp/etulib-tests"
 }));
 
-import { encryptMessage, decryptMessage, encryptFile, decryptFile } from "./crypto";
-import { cleanFileName, detectType } from "./uploads";
+import { encryptMessage, decryptMessage, encryptFile, decryptFile } from "../../lib/server/crypto";
+import { cleanFileName, detectType } from "../../lib/server/uploads";
 
 describe("Chiffrement AES-256-GCM (crypto.ts)", () => {
 	it("chiffre et déchiffre un message pour la même conversation", () => {

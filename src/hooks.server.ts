@@ -32,7 +32,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
 
     const url = event.url;
-    const publicRoutes = ["/", "/login", "/signup", "/research", "/tutor"];
+    const publicRoutes = ["/", "/login", "/signup", "/research", "/tutor", "/cgu", "/privacy", "/legal_notices", "/contact"];
     const isPublic = publicRoutes.some(route => url.pathname === route || url.pathname.startsWith(`${route}/`));
 
     if (!isPublic && !event.locals.user) {

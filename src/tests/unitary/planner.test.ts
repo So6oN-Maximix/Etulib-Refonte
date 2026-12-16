@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { slotToTime, timeToSlot, rangesToCells, cellsToRanges, parseRanges, timeToMinutes, minutesToTime, slotAcceptsCourse, START, END } from "./planner";
+import { slotToTime, timeToSlot, rangesToCells, cellsToRanges, parseRanges, timeToMinutes, minutesToTime, slotAcceptsCourse, START, END } from "../../lib/planner";
 
 describe("Conversions horaires du planner", () => {
 	it("convertit correctement un index de slot en heure et inversement", () => {

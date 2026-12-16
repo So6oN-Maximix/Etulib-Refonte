@@ -164,7 +164,7 @@ export const actions: Actions = {
             where: { id: auth.lessonId },
             select: {
                 tutor: { select: { userId: true } },
-                student: { select: { userId: true } }
+                student: { select: { userId: true, parent: { select: { userId: true } } } }
             }
         });
 
@@ -173,7 +173,7 @@ export const actions: Actions = {
         const receiverId =
             lesson.tutor.userId === locals.user.id
                 ? lesson.student.userId
-                : lesson.student.userId === locals.user.id
+                : lesson.student.userId === locals.user.id || lesson.student.parent?.userId === locals.user.id
                     ? lesson.tutor.userId
                     : null;
         if (!receiverId) return fail(403, { action: "note", error: "Vous ne participez pas à ce cours" });

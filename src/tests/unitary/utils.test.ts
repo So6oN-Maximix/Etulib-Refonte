@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { formatPhoneUX, formatDuration, formatHours, getNextAvailableSlot } from "./utils";
+import { formatPhoneUX, formatDuration, formatHours, getNextAvailableSlot } from "../../lib/utils";
 
 describe("formatPhoneUX", () => {
 	it("formate un numéro français classique en paires", () => {

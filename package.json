@@ -12,6 +12,8 @@
 		"build": "vite build",
 		"preview": "vite preview",
 		"test": "vitest run",
+		"test:unit": "vitest run src/tests/unitary",
+		"test:user": "vitest run src/tests/usecases",
 		"test:watch": "vitest",
 		"prepare": "svelte-kit sync",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
