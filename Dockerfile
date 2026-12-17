@@ -15,6 +15,9 @@ RUN DATABASE_URL="postgresql://build:build@localhost:5432/build" \
     UPLOAD_DIR="/tmp/uploads" \
     npm run build
 
-EXPOSE 5173
+EXPOSE 3000
+
+ENV HOST=0.0.0.0
+ENV PORT=3000
 
 CMD ["sh", "-c", "npx prisma migrate deploy && node build"]
