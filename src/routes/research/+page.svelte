@@ -146,7 +146,7 @@
             <label>Trier par 
                 <select bind:value={sort} onchange={updateSort}>
                     <option value="price_asc">Prix croissant</option>
-                    <option value="price_asc">Meilleure note</option>
+                    <option value="best_rating">Meilleure note</option>
                     <option value="availabilities">Disponibilité</option>
                 </select>
             </label>
