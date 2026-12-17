@@ -113,7 +113,7 @@ jobs:
           key: build-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Appliquer les migrations Prisma sur Neon
-        run: npx prisma migrate deploy
+        run: ./node_modules/.bin/prisma migrate deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
 
