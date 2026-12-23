@@ -19,7 +19,8 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"postinstall": "prisma skills sync || exit 0",
-		"seed": "tsx prisma/seed.ts"
+		"seed": "tsx prisma/seed.ts",
+		"start": "HOST=${ALWAYSDATA_HTTPD_IP:-${IP:-0.0.0.0}} PORT=${ALWAYSDATA_HTTPD_PORT:-${PORT:-3000}} node build"
 	},
 	"devDependencies": {
 		"@mermaid-js/mermaid-cli": "^11.17.1",
