@@ -151,7 +151,7 @@ jobs:
             set -e
             cd etulib/app
             if ! cmp -s package-lock.json .installed-lock; then
-              npm ci --omit=dev
+              npm ci --omit=dev --ignore-scripts
               cp package-lock.json .installed-lock
             fi
             DATABASE_URL="postgresql://x:x@localhost:5432/x" npx prisma generate --generator client
