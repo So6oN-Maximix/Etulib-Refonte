@@ -470,4 +470,10 @@
     .child-initials{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:#fff;border:1px solid var(--line);font-size:.8rem;font-weight:600;transition:background .15s,color .15s,border-color .15s}
 
     .child-option:has(input:checked) .child-initials{background:var(--ink);border-color:var(--ink);color:#fff}
+
+    @media (max-width: 600px) {
+        .timeline li { grid-template-columns: 1fr; gap: .2rem }
+        .modal .form { padding: 1.25rem }
+        .modal .form-actions { flex-wrap: wrap }
+    }
 </style>

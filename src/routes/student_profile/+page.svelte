@@ -131,4 +131,9 @@
     @import "#lib/styles/profiles.css";
 
     .tutors.compact li { grid-template-columns: auto 1fr auto auto; }
+    
+    @media (max-width: 600px) {
+        .tutors.compact li { grid-template-columns: auto minmax(0, 1fr); gap: .6rem 1rem }
+        .tutors.compact li .btn-line, .tutors.compact li .link-quiet { grid-column: 2; justify-self: start }
+    }
 </style>

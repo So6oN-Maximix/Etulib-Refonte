@@ -394,4 +394,12 @@
         white-space: pre-line;
         overflow-wrap: anywhere;
     }
+
+    @media (max-width: 900px) {
+        .lesson-aside { max-height: none }
+    }
+    @media (max-width: 600px) {
+        .courses.docs li { grid-template-columns: 44px minmax(0, 1fr); gap: .75rem }
+        .courses.docs .course-actions { grid-column: 2; justify-content: flex-start }
+    }
 </style>

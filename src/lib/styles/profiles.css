@@ -252,3 +252,26 @@
 @keyframes booking-in{from{opacity:0;transform:translateX(16px)}}
 
 @keyframes booking-in-mobile{from{opacity:0;transform:translateY(-8px)}}
+
+@media (max-width: 900px) {
+	.layout, .tutor-layout { grid-template-columns: minmax(0, 1fr) }
+	.side-nav { position: static; flex-direction: row; overflow-x: auto; gap: .4rem; border-left: 0; padding-bottom: .4rem }
+	.side-nav a { flex: none; margin-left: 0; padding: .3rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: .88rem }
+	.side-nav a[aria-current] { border-color: var(--ink); background: var(--tint) }
+	.booking { position: static; scroll-margin-top: 86px }
+	.booking:not(.visible) { display: none }
+	.booking.visible { animation-name: booking-in-mobile }
+}
+
+@media (max-width: 600px) {
+	.profile-head { gap: 1rem }
+	.profile-head > div { min-width: 0 }
+	.profile-head .btn-line { margin-left: 0; width: 100%; text-align: center }
+	.avatar.big { width: 56px; height: 56px; font-size: 1.1rem }
+	.lessons li { grid-template-columns: 56px minmax(0, 1fr); gap: .5rem 1rem }
+	.lessons .btn-line, .lessons .link-quiet { grid-column: 2; justify-self: start }
+	.courses li { grid-template-columns: minmax(0, 1fr) auto; gap: .75rem }
+	.courses .course-actions { grid-column: 1 / -1 }
+	.course-form { padding: 1rem }
+	.toasts { left: 1rem; right: 1rem; bottom: 1rem }
+}

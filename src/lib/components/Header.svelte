@@ -1,34 +1,41 @@
 <script lang="ts">
     import logo from "#lib/assets/logo.png";
     let { user, unread } = $props();
+    
+    import { afterNavigate } from "$app/navigation";
+    let open = $state(false);
+    afterNavigate(() => (open = false));
 </script>
 
 <header class="site-header">
 	<div class="container header-inner">
 		<a href="/" class="logo">
 			<img src={logo} alt="" class="logo-icon" />
-            <span>Etulib</span>
+			<span>Etulib</span>
 		</a>
-		<nav class="main-nav" aria-label="Navigation principale">
-			<a href="/research">Trouver un prof</a>
-			<a href="/#methode">Comment ça marche ?</a>
-			<a href="/#engagements">Nos engagements</a>
-			<a href="/#faq">Questions</a>
-		</nav>
-		<div class="auth-buttons ready">
-            {#if user}
-                <a href="/messages" class="nav-messages">
-                    Messages
-                    {#if unread > 0}
-                    <span class="badge">{unread}</span>
-                    {/if}
-                </a>
-                <a href="/{user.role.toLowerCase()}_profile" class="btn-signup">Mon espace</a>
-                <a href="/logout" class="btn-logout" data-sveltekit-preload-data="false">Se déconnecter</a>
-            {:else}
-                <a href="/login" class="btn-login">Se connecter</a>
-                <a href="/signup" class="btn-signup">Créer un compte</a>
-            {/if}
+		<button type="button" class="burger" aria-label="Menu" aria-expanded={open} aria-controls="menu" onclick={() => (open = !open)}>
+			{open ? "✕" : "☰"}
+		</button>
+		<div class="menu" id="menu" class:open>
+			<nav class="main-nav" aria-label="Navigation principale">
+				<a href="/research">Trouver un prof</a>
+				<a href="/#methode">Comment ça marche ?</a>
+				<a href="/#engagements">Nos engagements</a>
+				<a href="/#faq">Questions</a>
+			</nav>
+			<div class="auth-buttons ready">
+				{#if user}
+					<a href="/messages" class="nav-messages">
+						Messages
+						{#if unread > 0}<span class="badge">{unread}</span>{/if}
+					</a>
+					<a href="/{user.role.toLowerCase()}_profile" class="btn-signup">Mon espace</a>
+					<a href="/logout" class="btn-logout" data-sveltekit-preload-data="false">Se déconnecter</a>
+				{:else}
+					<a href="/login" class="btn-login">Se connecter</a>
+					<a href="/signup" class="btn-signup">Créer un compte</a>
+				{/if}
+			</div>
 		</div>
 	</div>
 </header>
@@ -80,4 +87,17 @@
 
     .btn-logout { background: var(--red); color: #fff }
     .btn-logout:hover {background: #b92a20 }
+
+    .menu { display: flex; flex: 1; align-items: center; gap: 1.25rem }
+    .burger { display: none }
+
+    @media (max-width: 1080px) {
+        .burger { display: block; margin-left: auto; background: none; border: 0; font-size: 1.5rem; color: var(--ink); padding: .5rem }
+        .menu { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 1rem 1.5rem 1.25rem; background: var(--paper); border-bottom: 1px solid var(--line); max-height: calc(100dvh - 70px); overflow-y: auto }
+        .menu.open { display: flex }
+        .main-nav { flex-direction: column; margin: 0 }
+        .main-nav a { padding: .4rem 0 }
+        .auth-buttons { flex-direction: column; align-items: stretch }
+        .auth-buttons a { justify-content: center; text-align: center }
+    }
 </style>

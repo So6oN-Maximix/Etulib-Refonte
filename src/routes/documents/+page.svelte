@@ -142,4 +142,11 @@
         font-style: italic;
         color: var(--muted);
     }
+
+    @media (max-width: 600px) {
+        .sessions > li { grid-template-columns: 48px minmax(0, 1fr); gap: .75rem }
+        .docs li { grid-template-columns: auto minmax(0, 1fr); gap: .6rem }
+        .docs li .btn-line { grid-column: 2; justify-self: start }
+        .doc-name { overflow-wrap: anywhere }
+    }
 </style>

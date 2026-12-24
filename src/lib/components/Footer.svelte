@@ -63,4 +63,9 @@
 		color: var(--muted);
 		font-size: .88rem
 	}
+
+	@media (max-width: 800px) {
+		.foot { grid-template-columns: 1fr 1fr }
+		.foot > div:first-child { grid-column: 1 / -1 }
+	}
 </style>

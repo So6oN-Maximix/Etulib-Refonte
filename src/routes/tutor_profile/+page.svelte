@@ -560,4 +560,10 @@
     .week-lesson small{opacity:.8}
 
     .week-lesson:hover{background:var(--ink-2)}
+
+    @media (max-width: 600px) {
+        .stats { grid-template-columns: 1fr }
+        .modal { padding: 1.25rem }
+        .cal-head { flex-wrap: wrap }
+    }
 </style>

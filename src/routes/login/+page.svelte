@@ -100,4 +100,10 @@
     }
     
     .form.single { grid-template-columns: 1fr }
+
+    @media (max-width: 600px) {
+        .auth { padding: 1.5rem 0 3rem }
+        .auth-card { padding: 1.5rem 1.1rem }
+        .auth-row { flex-wrap: wrap }
+    }
 </style>

@@ -111,7 +111,7 @@
     <title>Messages – Etulib</title>
 </svelte:head>
 
-<div class="inbox" id="inbox">
+<div class="inbox" id="inbox" class:open={selectedConv}>
     <aside class="inbox-side" aria-label="Conversations" id="conversation">
         <div class="inbox-side-head">
             <h1>Messages</h1>
@@ -151,7 +151,7 @@
     <section class="thread" class:read-only={selectedConv?.readOnly} aria-label="Conversation">
     {#if selectedConv}
         <div class="thread-head">
-            <button type="button" class="thread-back" aria-label="Retour aux conversations">←</button>
+            <button type="button" class="thread-back" aria-label="Retour aux conversations" onclick={() => (selectedConvId = null)}>←</button>
             <span class="avatar">{(selectedConv.userInfo.user.firstName[0] + selectedConv.userInfo.user.lastName[0]).toUpperCase()}</span>
             <div>
                 <b>{selectedConv.userInfo.user.firstName} {selectedConv.userInfo.user.lastName.toUpperCase()}</b>
@@ -399,4 +399,13 @@
     .chat-empty-icon svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 
     .thread.read-only .composer{display:none}
+
+    @media (max-width:800px) {
+        .inbox { height: calc(100dvh - 71px) }
+        .inbox.open .inbox-side { display: none }
+        .inbox.open .thread { display: flex }
+        .composer-inputs { padding: .6rem; gap: .4rem }
+        .composer-inputs textarea { min-width: 0 }
+        .composer-inputs .btn-search, .composer-inputs .btn-line { padding: .7rem .8rem }
+    }
 </style>

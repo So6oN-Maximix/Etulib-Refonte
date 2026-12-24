@@ -187,4 +187,8 @@
     .tutor-chip:hover{background:var(--tint);border-color:var(--ink)}
 
     .tutor-chip:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+    @media (max-width: 600px) {
+        .child-tutors { grid-column: 1 / -1; max-width: 100%; margin-left: 0; justify-content: flex-start }
+    }
 </style>

@@ -253,4 +253,11 @@
 	.planner .day:nth-child(8) {
 		border-right: 1px solid var(--grid);
 	}
+
+	@media (max-width: 600px) {
+		.planner { grid-template-columns: 34px repeat(7, minmax(0, 1fr)); padding: 0 .25rem .5rem 0 }
+		.planner::before { left: 34px; right: .25rem; bottom: .5rem }
+		.planner .day { font-size: .72rem }
+		.planner .hour { font-size: .65rem }
+	}
 </style>

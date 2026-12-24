@@ -25,6 +25,8 @@
     // svelte-ignore state_referenced_locally
     let sort = $state(data.query.sort);
 
+    let filtersOpen = $state(false);
+
     function getPageUrl(targetPage: number) {
         const url = new URL(page.url.href);
         if (targetPage <= 1) url.searchParams.delete("page");
@@ -115,26 +117,33 @@
 
 <div class="container layout">
     <aside class="filters" aria-label="Filtres">
-        <fieldset><legend>Niveau</legend>
-            {#each ["PRIMAIRE", "COLLEGE", "LYCEE", "SUP"] as level}
-                {@const lowerCaseLevel = FORMAT_LEVEL[level as keyof typeof FORMAT_LEVEL].slice(3)}
-                <label><input type="checkbox" value={level} bind:group={selectedLevels} onchange={updateLevelFilter} />{lowerCaseLevel.charAt(0).toUpperCase() + lowerCaseLevel.slice(1)}</label>
-            {/each}
-        </fieldset>
-        <fieldset><legend>Type de cours</legend>
-            {#each Object.keys(FORMAT_MODE) as mode}
-                {@const lowerCaseMode = FORMAT_MODE[mode as keyof typeof FORMAT_MODE]}
-                <label><input type="radio" name="mode" value={mode} bind:group={courseType} onchange={updateModeFilter} />{mode === "TOUS" ? "Tous" : lowerCaseMode.charAt(0).toUpperCase() + lowerCaseMode.slice(1)}</label>
-            {/each}
-        </fieldset>
-        <fieldset><legend>Tarif maximum</legend>
-            <input type="range" min="15" max="60" bind:value={maxPrice} aria-label="Tarif maximum">
-            <output id="pv">{maxPrice} €/h</output>
-        </fieldset>
-        <fieldset><legend>Note minimale</legend>
-            <label><input type="radio" name="note" checked> Toutes</label>
-            <label><input type="radio" name="note"> 4,5 et plus</label>
-        </fieldset>
+        <button type="button" class="filters-toggle" aria-expanded={filtersOpen} aria-controls="filters-body"
+            onclick={() => (filtersOpen = !filtersOpen)}>
+            Filtres
+            <span aria-hidden="true">{filtersOpen ? "▲" : "▼"}</span>
+        </button>
+        <div class="filters-body" id="filters-body" class:open={filtersOpen}>
+            <fieldset><legend>Niveau</legend>
+                {#each ["PRIMAIRE", "COLLEGE", "LYCEE", "SUP"] as level}
+                    {@const lowerCaseLevel = FORMAT_LEVEL[level as keyof typeof FORMAT_LEVEL].slice(3)}
+                    <label><input type="checkbox" value={level} bind:group={selectedLevels} onchange={updateLevelFilter} />{lowerCaseLevel.charAt(0).toUpperCase() + lowerCaseLevel.slice(1)}</label>
+                {/each}
+            </fieldset>
+            <fieldset><legend>Type de cours</legend>
+                {#each Object.keys(FORMAT_MODE) as mode}
+                    {@const lowerCaseMode = FORMAT_MODE[mode as keyof typeof FORMAT_MODE]}
+                    <label><input type="radio" name="mode" value={mode} bind:group={courseType} onchange={updateModeFilter} />{mode === "TOUS" ? "Tous" : lowerCaseMode.charAt(0).toUpperCase() + lowerCaseMode.slice(1)}</label>
+                {/each}
+            </fieldset>
+            <fieldset><legend>Tarif maximum</legend>
+                <input type="range" min="15" max="60" bind:value={maxPrice} aria-label="Tarif maximum">
+                <output id="pv">{maxPrice} €/h</output>
+            </fieldset>
+            <fieldset><legend>Note minimale</legend>
+                <label><input type="radio" name="note" checked> Toutes</label>
+                <label><input type="radio" name="note"> 4,5 et plus</label>
+            </fieldset>
+        </div>
     </aside>
 
     <section class="results" aria-live="polite">
@@ -285,5 +294,40 @@
         font-size: .9rem;
         font-style: italic;
         color: var(--muted);
+    }
+
+    .filters-toggle {
+        display: none;
+    }
+
+    @media (max-width: 900px) {
+        .filters-toggle {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: .7rem 1rem;
+            background: #fff;
+            border: 1.5px solid var(--ink);
+            border-radius: 6px;
+            font: inherit;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .filters-body {
+            display: none;
+        }
+
+        .filters-body.open {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            column-gap: 1.25rem;
+            margin-top: 1rem;
+        }
+
+        .pager {
+            flex-wrap: wrap;
+        }
     }
 </style>

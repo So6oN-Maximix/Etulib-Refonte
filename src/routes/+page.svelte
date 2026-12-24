@@ -356,4 +356,13 @@
     .btn-light:hover {
         background: var(--tint)
     }
+
+    @media (max-width: 800px) {
+        .hero { padding: 2.5rem 0 3rem }
+        .hero::before { display: none }
+        .hero-content { padding-left: 0 }
+        .section { padding: 3rem 0 }
+        .split, .steps, .pledges { grid-template-columns: minmax(0, 1fr); gap: 2rem }
+        .cta-inner { flex-direction: column; align-items: flex-start }
+    }
 </style>
