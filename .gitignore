@@ -31,3 +31,5 @@ vite.config.ts.timestamp-*
 # SSH keys
 deploy_key
 deploy_key.pub
+
+/src/lib/content/cgu_test.md

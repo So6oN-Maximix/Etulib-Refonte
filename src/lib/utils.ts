@@ -132,3 +132,120 @@ export function getMinutesUntilNext(availabilities: { day: number; startMin: num
 
 	return Math.min(...delays);
 }
+
+import { Marked } from "marked";
+
+export interface LegalSection {
+	id: string;
+	label: string;
+}
+
+export function parseLegalMarkdown(markdown: string, sections: LegalSection[]) {
+    const marked = new Marked();
+    marked.use({
+        renderer: {
+            listitem(item) {
+                const content = this.parser.parse(item.tokens);
+                const cleanContent = content.replace(/^<p>(.*)<\/p>\n?$/s, "$1");
+                return `<li>${cleanContent}</li>\n`;
+            }
+        }
+    });
+
+    const version = markdown.split("\n")[4].match(/\d*\.\d*/)?.[0];
+    const rawEffectiveDate = markdown.split("\n")[5].match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    const effectiveDate = rawEffectiveDate
+        ? new Date(`${rawEffectiveDate[3]}-${rawEffectiveDate[2]}-${rawEffectiveDate[1]}`)
+        : null;
+    const rawLastUpdate = markdown.split("\n")[6].match(/(\d{2})\/(\d{2})\/(\d{4})/);
+    const lastUpdate = rawLastUpdate
+        ? new Date(`${rawLastUpdate[3]}-${rawLastUpdate[2]}-${rawLastUpdate[1]}`)
+        : null;
+
+    const startIndex = markdown.indexOf("## ");
+    const bodyOnlyMd = startIndex !== -1 ? markdown.slice(startIndex) : markdown;
+    const cleanMd = bodyOnlyMd
+		.replace(/^\uFEFF/, "")
+		.replace(/\r\n/g, "\n")
+		.replace(/\\\./g, ".");
+    const blocks = cleanMd
+		.split(/(?=^##\s+)/gm)
+		.map(b => b.trim())
+		.filter(Boolean);
+    
+    const html = blocks.map((block, index) => {
+        const lines = block.split("\n");
+        const headingLine = lines.shift() ?? "";
+        const bodyMd = lines.join("\n").trim();
+
+        const rawHeading = headingLine
+            .replace(/^##\s+/, "")
+            .replace(/\*\*/g, "")
+            .trim();
+
+        const parts = rawHeading.split(/\s+[–-]\s+/);
+
+        let artLabel: string;
+        let title: string;
+
+        if (parts.length >= 2) {
+            artLabel = parts[0].charAt(0).toUpperCase() + parts[0].slice(1).toLowerCase();
+            const rawTitle = parts.slice(1).join(" – ");
+            title = rawTitle.charAt(0).toUpperCase() + rawTitle.slice(1).toLowerCase();
+        } else {
+            artLabel = `Article ${index}`;
+            title = rawHeading.charAt(0).toUpperCase() + rawHeading.slice(1).toLowerCase();
+        }
+
+        const subBlocks = bodyMd
+				.split(/(?=^###\s+)/gm)
+				.map(s => s.trim())
+				.filter(Boolean);
+
+        const bodyHtml = subBlocks
+            .map(sub => {
+                if (!sub.startsWith("### ")) return marked.parse(sub) as string;
+
+                const subLines = sub.split("\n");
+                const subHeadingLine = subLines.shift() ?? "";
+                const subBodyMd = subLines.join("\n").trim();
+
+                const rawSubHeading = subHeadingLine
+                    .replace(/^###\s+/, "")
+                    .replace(/\*\*/g, "")
+                    .trim();
+
+                const match = rawSubHeading.match(/^(\d+\.\d+)\.?\s+(.*)$/);
+                const subHeadingHtml = match
+                    ? `<h3><span class="sub-art">${match[1]}</span> ${match[2]}</h3>`
+                    : `<h3>${rawSubHeading}</h3>`;
+
+                const subBodyHtml = marked.parse(subBodyMd) as string;
+
+                return `<div class="sub-article">
+                    ${subHeadingHtml}
+                    ${subBodyHtml}
+                </div>`;
+            })
+            .join("\n");
+        
+        const wrappedHtml = bodyHtml
+            .replace(/<table>/g, '<div class="table-wrap"><table>')
+            .replace(/<\/table>/g, "</table></div>");
+
+        const id = sections[index].id;
+
+        return `<section id="${id}">
+            <span class="art">${artLabel}</span>
+            <h2>${title}</h2>
+            ${wrappedHtml}
+        </section>`;
+    }).join("\n");
+
+	return {
+        html,
+        version,
+        lastUpdateText: lastUpdate?.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" }),
+        effectiveDateText: effectiveDate?.toLocaleDateString("fr-FR", { day: "2-digit", month: "long", year: "numeric" })
+    };
+}
